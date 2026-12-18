@@ -137,6 +137,16 @@ test("fire, pause, run through return, magnify and download the exposed print", 
   page,
 }) => {
   await page.goto(url);
+  // Match the Anatomy capture tool's overscan. Chrome may report a temporary
+  // offscreen stage during capture without sending the matching return event.
+  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize()!;
+  await cdp.send("Page.captureScreenshot", {
+    format: "png",
+    clip: { x: -4, y: -4, width: width + 8, height: height + 8, scale: 1 },
+    captureBeyondViewport: true,
+  });
+  await cdp.detach();
   await page.locator("#stage").focus();
   await page.keyboard.press("Space");
   await expect(page.locator("#phase")).toHaveText(/Charging|Lowering/, {

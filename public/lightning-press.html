@@ -2274,6 +2274,16 @@ function mount(config, layerMaker) {
   const onScreen = () =>
     visible && !document.hidden && !help.open && !photo.open;
   function wake() {
+    // A full-page capture can leave the observer reporting the temporary
+    // capture viewport. Recheck on explicit playback before waiting for it.
+    if (live && !visible && !document.hidden) {
+      const bounds = byID("stage").getBoundingClientRect();
+      visible =
+        bounds.bottom > 0 &&
+        bounds.top < innerHeight &&
+        bounds.right > 0 &&
+        bounds.left < innerWidth;
+    }
     if (!frame && live && onScreen() && !calm.matches)
       frame = requestAnimationFrame(loop);
   }
