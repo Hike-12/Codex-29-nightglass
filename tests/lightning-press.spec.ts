@@ -92,6 +92,9 @@ test("file works offline, including the calibrated meters, sliders and cutaway",
     await expect(page.locator("#volts")).toHaveText((s.v / 1000).toFixed(1));
     await expect(page.locator("#joules")).toHaveText(s.energy.toFixed(2));
     await expect(page.locator("#distance")).toHaveText(s.gap.toFixed(1));
+    await expect(page.locator("#released")).toHaveText(
+      s.exposure ? s.delivered.toFixed(2) + " J released" : "No exposure",
+    );
     await expect(page.locator("#amperes")).toHaveText(
       s.current.toFixed(2) + " A",
     );
@@ -133,6 +136,35 @@ test("file works offline, including the calibrated meters, sliders and cutaway",
   expect(remote).toEqual([]);
 });
 
+test("scrubbing the top and bottom of the chart updates the same print", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const graph = (await page.locator(".trace").boundingBox())!;
+  for (const [fraction, y] of [
+    [0.2, 1],
+    [0.8, graph.height - 1],
+  ]) {
+    await page.mouse.click(graph.x + fraction * graph.width, graph.y + y);
+    const us = Number(await page.locator("#pulse").inputValue());
+    expect(Math.abs(us - fraction * 350)).toBeLessThan(3);
+    const shot = model.at(model.strike + us / 100, 96);
+    await expect(page.locator("#released")).toHaveText(
+      shot.delivered.toFixed(2) + " J released",
+    );
+  }
+  await expect(page.locator("#preview use")).toHaveAttribute(
+    "href",
+    "#crystal",
+  );
+  await page.locator("#print").click();
+  const paths = (id: string) =>
+    page
+      .locator(id + " path")
+      .evaluateAll((list) => list.map((path) => path.getAttribute("d")));
+  expect(await paths("#crystal")).toEqual(await paths("#print-pattern"));
+});
+
 test("fire, pause, run through return, magnify and download the exposed print", async ({
   page,
 }) => {
@@ -163,6 +195,10 @@ test("fire, pause, run through return, magnify and download the exposed print", 
   await expect(page.locator("#distance")).toHaveText("126.0");
   await page.locator("#in").click();
   await expect(page.locator("#zoom")).toHaveText("145%");
+  const plate = (await page.locator("#world").boundingBox())!;
+  expect(
+    Math.abs(plate.x + plate.width / 2 - page.viewportSize()!.width / 2),
+  ).toBeLessThan(plate.width * 0.02);
   await page.keyboard.press("0");
   await expect(page.locator("#zoom")).toHaveText("100%");
   await page.locator("#print").click();
@@ -306,7 +342,9 @@ test("phone layout, still phases, new patterns, and a complete SVG fallback", as
     [844, 390],
     [375, 812],
     [390, 844],
+    [540, 720],
     [768, 1024],
+    [900, 591],
     [1024, 768],
     [1280, 720],
     [1920, 1080],
@@ -321,6 +359,37 @@ test("phone layout, still phases, new patterns, and a complete SVG fallback", as
         ),
       )
       .toBe(true);
+    const collisions = await page.evaluate(() => {
+      const labels = [
+        ".title",
+        "#scope",
+        ".trace",
+        "#print",
+        "#telemetry",
+        ".magnify",
+        ".mast",
+        ".controls",
+      ];
+      const overlaps: string[] = [];
+      for (const [index, name] of labels.entries()) {
+        const el = document.querySelector(name)!;
+        const a = el.getBoundingClientRect();
+        for (const other of labels.slice(index + 1)) {
+          const next = document.querySelector(other)!;
+          if (el.contains(next)) continue;
+          const b = next.getBoundingClientRect();
+          if (
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top
+          )
+            overlaps.push(name + " and " + other);
+        }
+      }
+      return overlaps;
+    });
+    expect(collisions, `${width} × ${height}`).toEqual([]);
     for (const id of [
       "cut",
       "print",
