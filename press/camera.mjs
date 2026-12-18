@@ -17,7 +17,9 @@ export function microscope({ w, h, rise, foot }, redraw, startGuide) {
       sh = stage.clientHeight;
     const width = baseWidth * scale,
       height = (width * h) / w;
-    const maxX = Math.max(0, (width - sw * 0.72) / 2);
+    // Revealing the space previously used by the caption must also allow
+    // a narrow machine to travel to the center of a wide viewport.
+    const maxX = Math.max(Math.abs(originX - sw / 2), (width - sw * 0.72) / 2);
     const maxY = Math.max(0, (height - sh * 0.62) / 2);
     if (scale === 1) {
       x = 0;
@@ -49,9 +51,14 @@ export function microscope({ w, h, rise, foot }, redraw, startGuide) {
     position();
     redraw();
   }
-  function zoom(factor, ax = originX, ay = originY) {
+  function zoom(factor, ax = originX, ay = originY, centerPlate = false) {
     const target = clamp(factor, 1, 5);
     x = ((x + originX - ax) * target) / scale + ax - originX;
+    if (centerPlate)
+      x =
+        stage.clientWidth / 2 -
+        originX -
+        ((foot[0] - w / 2) * baseWidth * target) / w;
     y = ((y + originY - ay) * target) / scale + ay - originY;
     scale = target;
     find("out").disabled = scale === 1;
@@ -130,12 +137,12 @@ export function microscope({ w, h, rise, foot }, redraw, startGuide) {
   });
   function stepZoom(factor) {
     // Center the loupe on the actual discharge rather than the empty space above it.
-    const dx = foot[0] - w / 2,
-      dy = foot[1] - h / 2;
+    const dy = foot[1] - h / 2;
     zoom(
       scale * factor,
-      originX + (dx * baseWidth) / w,
+      stage.clientWidth / 2,
       originY + (dy * baseWidth) / w,
+      scale === 1,
     );
   }
   find("out").onclick = () => stepZoom(1 / 1.45);

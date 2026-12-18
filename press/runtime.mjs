@@ -98,6 +98,10 @@ export function mount(config, layerMaker) {
     value("distance", s.gap.toFixed(1));
     value("setting", s.target + " kV");
     value(
+      "released",
+      s.exposure ? s.delivered.toFixed(2) + " J released" : "No exposure",
+    );
+    value(
       "phase",
       resetting
         ? "Rearming"

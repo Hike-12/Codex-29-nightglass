@@ -47,7 +47,9 @@ The self-contained HTML is generated with the MIT-licensed Anatomy kit at revisi
 
 The assembled press has 703 recorded solids. Removing the covers leaves 646. Both configurations keep the same ten routed lines. The solver samples the actuator paths at 60 Hz at 50, 96 and 120 kV, adds the exact end stops, then merges identical positions. A single painter order must satisfy every sampled front-to-back constraint.
 
-Use `node press/build.mjs --draft` for a coarse temporary preview or append `--light` for a daylight proof. Both paths print the temporary file location. Only the dark production build writes to `public`. After rebuilding, run `npm run build` before `npm run test:e2e` so that Chrome exercises the current copy in `dist`. The tests also open the standalone file with the network disconnected and compare its needles, moving parts and readouts with the model.
+The exhibit shares Nightglass’s warm paper, serif titles and dark playback controls. The thumbnail uses the same branch paths and exposure mask as the SVG fallback. The chart is a second scrubber for the discharge interval. Zooming hides its controls so they cannot intercept a drag across the magnified press.
+
+Use `node press/build.mjs --draft` for a coarse temporary preview or append `--light` for a white proof. Both paths print the temporary file location. Only the production build writes to `public`. After rebuilding, run `npm run build` before `npm run test:e2e` so that Chrome exercises the current copy in `dist`. The tests also open the standalone file with the network disconnected and compare its needles, moving parts and readouts with the model.
 
 ## References
 

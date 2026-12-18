@@ -60,14 +60,14 @@ if (process.argv.includes("--exposed")) {
     kitCSS.indexOf("@keyframes iso-flow"),
   );
   const page = `<!doctype html>
-<html lang="en" data-theme="${light ? "light" : "dark"}">
+<html lang="en" data-theme="light">
 <!-- Built with Anatomy by Ryan, revision 1482e8469b0a9e0d8cc18ea2740a01423d29ae80
 ${license}
 -->
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<meta name="theme-color" content="${light ? "#f5f6f6" : "#0c1015"}"/>
+<meta name="theme-color" content="${light ? "#ffffff" : "#f3f1e8"}"/>
 <meta name="description" content="Charge the Lightning Press, lower its electrode and etch a Lichtenberg figure into glass. An interactive Nightglass exhibit."/>
 <title>Lightning Press · Nightglass</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c1015' rx='6'/%3E%3Cpath d='M19 3 6 18h9l-2 11 13-15h-9Z' fill='%2390dfff'/%3E%3C/svg%3E"/>

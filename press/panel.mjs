@@ -10,9 +10,7 @@ const icons = {
   plus: "M5 12h14M12 5v14",
   cross: "M6 6l12 12M6 18 18 6",
   fit: "M3 9V5h4M17 5h4v4M3 15v4h4M17 19h4v-4M8 9h8v6H8z",
-  layers: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
-  plate:
-    "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v10M7 12h10M9 9l6 6M15 9l-6 6",
+  open: "M5 19 19 5M6 5h13v13",
   fire: "M14.6 1.8 4 13.7h7l-1.5 8.5L20 10.1h-7z",
   play: "M7 4.8 19 12 7 19.2z",
   pause: "M7.7 5v14M16.3 5v14",
@@ -21,7 +19,8 @@ const icons = {
 };
 export const icon = (name) =>
   `<svg class="icon i-${name}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
-const mark = `<svg class="mark" width="34" height="34" viewBox="-18 -18 36 36" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M-1-3 2-16 4-16 1-3Z" fill="currentColor"/>`).join("")}</svg>`;
+const mark = `<svg class="mark" width="24" height="24" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+  <circle r="10.5"/>${Array.from({ length: 6 }, (_, i) => `<path transform="rotate(${i * 60})" d="M-2.3-4H9.7"/>`).join("")}</svg>`;
 function tool(id, label, symbol) {
   return `<button type="button" class="tool" id="${id}" aria-label="${label}" title="${label}">${icon(symbol)}</button>`;
 }
@@ -74,15 +73,12 @@ export function panel(items, box) {
     <header class="mast">
       <div class="brand">${mark}Nightglass</div>
       <nav aria-label="Exhibit">
-        <button type="button" id="guide">${icon("guide")}Field guide</button>
+        <button id="cut" aria-pressed="false" aria-keyshortcuts="C" type="button">Cutaway<span class="switch"></span></button>
+        <button type="button" id="guide" aria-label="Field guide" title="Field guide">${icon("guide")}<span>Field guide</span></button>
         ${tool("full", "Enter full screen", "expand")}
       </nav>
     </header>
     <section class="workspace" aria-label="Interactive machine">
-      <div class="title">
-        <div class="index micro"><span>Fig. 02</span>Electrostatics</div>
-        <h1>Lightning Press</h1>
-      </div>
       <div id="stage" tabindex="0" role="group" aria-label="Lightning Press. Drag to pan when magnified. Plus and minus adjust zoom. Zero fits the machine.">
         <div id="world" role="img" aria-label="Two porcelain capacitor stacks and braided high-voltage leads flank a telescoping electrode over a glass recording plate.">
           ${plane(shadow + segments.slice(0, split).join("") + fallback, "back")}
@@ -90,33 +86,42 @@ export function panel(items, box) {
           ${front.join("")}
         </div>
       </div>
-      <dl id="telemetry" data-readout>
-        <div><dt>Bank voltage</dt><dd><span id="volts"></span> <small>kV</small></dd></div>
-        <div><dt>Stored energy</dt><dd><span id="joules"></span> <small>J</small></dd></div>
-        <div><dt>Tip gap</dt><dd><span id="distance"></span> <small>mm</small></dd></div>
-      </dl>
-      <div id="scope">
-        <label for="pulse" class="micro">Pulse current</label>
-        <div class="trace">
-          <svg viewBox="0 0 182 60" aria-hidden="true" preserveAspectRatio="none">
-            <defs>
-              <pattern id="axis" patternUnits="userSpaceOnUse" width="26" height="15">
-                <path d="M26 0H0V15" fill="none" stroke="#394653" stroke-width=".85"/>
-              </pattern>
-              <clipPath id="sample"><rect id="visited" y="-1" height="62" width="0"/></clipPath>
-            </defs>
-            <rect width="182" height="60" fill="url(#axis)" stroke="#394653" stroke-width=".7"/>
-            <path id="curve" fill="none" stroke="#546574" stroke-width="1.35"/>
-            <path id="recorded" clip-path="url(#sample)" fill="none" stroke="currentColor" stroke-width="1.65"/>
-            <g id="probe"><path d="M0 0V60" stroke="currentColor" stroke-width="1" opacity=".6"/><circle id="bead" r="3.4" fill="currentColor"/></g>
-          </svg>
-          <input type="range" id="pulse" min="0" max="350" step="1" title="Scrub the discharge in microseconds" aria-label="Discharge time in microseconds"/>
+      <div class="caption">
+        <div class="title">
+          <h1>Lightning <em>Press</em></h1>
+          <p>A single spark draws a branching pattern on glass.</p>
         </div>
-        <output for="pulse"><span id="amperes"></span><span id="micros"></span></output>
-      </div>
-      <div class="views">
-        <button id="cut" aria-pressed="false" type="button">${icon("layers")}Cutaway<span class="switch"></span></button>
-        <button id="print" type="button">${icon("plate")}View print</button>
+        <dl id="telemetry" data-readout>
+          <div><dt>Bank voltage</dt><dd><span id="volts"></span> <small>kV</small></dd></div>
+          <div><dt>Stored energy</dt><dd><span id="joules"></span> <small>J</small></dd></div>
+          <div><dt>Tip gap</dt><dd><span id="distance"></span> <small>mm</small></dd></div>
+        </dl>
+        <div id="scope">
+          <label for="pulse">Pulse current</label>
+          <div class="trace">
+            <svg viewBox="0 0 182 60" aria-hidden="true" preserveAspectRatio="none">
+              <defs>
+                <pattern id="axis" patternUnits="userSpaceOnUse" width="26" height="15">
+                  <path d="M26 0H0V15" fill="none" stroke="#394653" stroke-width=".85"/>
+                </pattern>
+                <clipPath id="sample"><rect id="visited" y="-1" height="62" width="0"/></clipPath>
+              </defs>
+              <rect width="182" height="60" fill="url(#axis)" stroke="#394653" stroke-width=".7"/>
+              <path id="curve" fill="none" stroke="#546574" stroke-width="1.35"/>
+              <path id="recorded" clip-path="url(#sample)" fill="none" stroke="currentColor" stroke-width="1.65"/>
+              <g id="probe"><path d="M0 0V60" stroke="currentColor" stroke-width="1" opacity=".6"/><circle id="bead" r="3.4" fill="currentColor"/></g>
+            </svg>
+            <input type="range" id="pulse" min="0" max="350" step="1" title="Scrub the discharge in microseconds" aria-label="Discharge time in microseconds"/>
+          </div>
+          <output for="pulse"><span id="amperes"></span><span id="micros"></span></output>
+        </div>
+        <button id="print" type="button" aria-label="View print">
+          <svg viewBox="-110 -110 220 220" width="52" height="52" aria-hidden="true">
+            <filter id="ink"><feComponentTransfer><feFuncA type="linear" slope="3"/></feComponentTransfer></filter>
+            <g id="preview" clip-path="url(#growth)" filter="url(#ink)"><use href="#crystal"/></g>
+          </svg>
+          <span>View print${icon("open")}<small id="released"></small></span>
+        </button>
       </div>
       <div class="magnify">
         ${tool("out", "Zoom out", "minus")}
@@ -125,7 +130,6 @@ export function panel(items, box) {
       </div>
     </section>
     <section class="controls" aria-label="Press controls">
-      <button id="fire" type="button" aria-keyshortcuts="Space">${icon("fire")}Fire pulse<kbd>Space</kbd></button>
       <div class="supply field">
         <label for="supply">Firing voltage <output id="setting" for="supply"></output></label>
         <input id="supply" type="range" min="50" max="120" step="1" value="96" aria-label="Firing voltage in kilovolts"/>
@@ -141,13 +145,14 @@ export function panel(items, box) {
           <span class="ticks" aria-hidden="true"></span>
         </div>
       </div>
+      <button id="fire" type="button" aria-keyshortcuts="Space">${icon("fire")}Fire pulse<kbd>Space</kbd></button>
     </section>
   </main>
   <dialog id="help" aria-labelledby="guide-title">
     <div class="dialogtitle"><span class="micro">Field guide</span>${tool("closeGuide", "Close field guide", "cross")}</div>
     <article>
       <h2 id="guide-title">Lightning Press</h2>
-      <p>An imagined printing press that draws with electricity. A positive discharge spreads across a phosphor-coated glass plate, leaving a branching trace called a <em>Lichtenberg figure</em>.</p>
+      <p>This imaginary press prints with electricity. A discharge spreads across phosphor-coated glass, leaving a trace called a <em>Lichtenberg figure</em>.</p>
       <ol>
         <li><strong>Charge</strong><p>Set 50–120 kV. Two shoes lock the rim while two 2 nF banks charge in parallel through 90 MΩ. The needles show voltage and stored energy, ½ CV².</p></li>
         <li><strong>Lower</strong><p>Drag the silver crosshead to move the tip by hand. It stops at 0.5 mm per kilovolt. Open the cutaway to watch both copper bridges close.</p></li>

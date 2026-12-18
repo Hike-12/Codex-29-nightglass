@@ -37,12 +37,16 @@ export function discharge({ box, camera, fragment, foot, rise }, layerMaker) {
   }
   function prepare() {
     branches = grow(seed);
+    find("crystal").innerHTML = patternSvg(branches);
     if (layer) imprintTexture(layer.gl, branches);
-    else find("crystal").innerHTML = patternSvg(branches);
   }
   function draw(s = latest) {
     if (!s) return;
     latest = s;
+    // The face-on thumbnail shares the fallback's paths and exposure mask.
+    const f = s.reach / 100;
+    find("preview").setAttribute("transform", `scale(${f})`);
+    find("litArea").setAttribute("r", s.radius / f);
     if (layer) {
       if (!s.exposure) {
         layer.clear();
@@ -60,9 +64,7 @@ export function discharge({ box, camera, fragment, foot, rise }, layerMaker) {
         s.t,
       );
     } else {
-      const f = s.reach / 100;
       find("traceScale").setAttribute("transform", `scale(${f})`);
-      find("litArea").setAttribute("r", s.radius / f);
       const [x, y] = foot;
       const length = s.gap * rise;
       const path = [0, 0.13, 0.29, 0.36, 0.51, 0.61, 0.75, 0.89, 1]
