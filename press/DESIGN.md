@@ -35,9 +35,21 @@ Two radial dogs hold the rim at 42° and 138°, midway between retaining screws.
 
 ## Operation and checks
 
-The initial view holds an exposure. Set a combined firing potential, fire, pause, resume or scrub the shot, and toggle the cutaway at any point. Zoom and pan expose the workmanship at full resolution. Inspect the plate face-on after a pulse. Keyboard and touch provide equivalent controls. With reduced motion, firing advances directly to a still exposure and the scrubber can select every phase. No ambient strobe or continuous camera motion.
+Open `public/lightning-press.html` directly in a browser. Everything needed at runtime is inside that file. The first frame holds a discharge at 42 µs. Choose the firing voltage and press Space to make a new print. K pauses or resumes the replay, C toggles the cutaway, and 0 restores the original camera. In reduced motion, firing advances directly to a still exposure and the play button steps between phases.
+
+At 100% zoom, drag the silver crosshead up or down to move it through its physical travel. A bisection search finds the matching time on the minimum-jerk trajectory. Before a discharge it follows the approach, and after a discharge it follows the return. The cycle scrubber covers the entire replay. Dragging on the current trace selects a single microsecond within the pulse.
+
+Zoom with the wheel, pinch, or plus and minus keys. Pan by dragging or using the arrow keys with the stage focused. The cutaway removes the two front tie rods with their half-flange. The glass, post guides and far cylinder wall stay in place. View print shows the same tree the shader samples. Saving it writes a standalone SVG, including the selected exposure and released energy.
+
+## Rebuilding and verification
 
 The self-contained HTML is generated with the MIT-licensed Anatomy kit at revision `1482e8469b0a9e0d8cc18ea2740a01423d29ae80`. Point `ANATOMY_DIR` at that checkout and run `node press/build.mjs --audit`. The build solves painter order from the real surfaces, samples actuator travel, checks the covered and exposed configurations and verifies physical supports. The same file runs from disk and on the web.
+
+The assembled press has 703 recorded solids. Removing the covers leaves 646. Both configurations keep the same ten routed lines. The solver samples the actuator paths at 60 Hz at 50, 96 and 120 kV, adds the exact end stops, then merges identical positions. A single painter order must satisfy every sampled front-to-back constraint.
+
+Use `node press/build.mjs --draft` for a coarse temporary preview or append `--light` for a daylight proof. Both paths print the temporary file location. Only the dark production build writes to `public`. After rebuilding, run `npm run build` before `npm run test:e2e` so that Chrome exercises the current copy in `dist`. The tests also open the standalone file with the network disconnected and compare its needles, moving parts and readouts with the model.
+
+## References
 
 - [American Physical Society on positive surface figures](https://www.aps.org/apsnews/2012/11/november-1777-discovery-lichtenberg-figures)
 - [OpenStax on RC charge and discharge](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)
