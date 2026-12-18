@@ -5,6 +5,7 @@ uniform float uGap;
 uniform float uArc;
 uniform float uExposure;
 uniform float uSeed;
+uniform float uLight;
 
 float fall(float r, float size) {
   return exp(-r*r/(size*size));
@@ -71,5 +72,9 @@ void main() {
   vec3 col=tonemap(light,1.25)*alpha;
   col+=min(col,vec3(.015))*(hash12(gl_FragCoord.xy)-.5)*.24;
   col=clamp(col,0.,1.);
-  gl_FragColor=vec4(col,max(col.r,max(col.g,col.b)));
+  float coverage=max(col.r,max(col.g,col.b));
+  // The paper proof uses normal premultiplied compositing. Retain the
+  // dark glass contribution under the discharge and its blue outer fringe.
+  vec3 glass=vec3(7.,23.,43.)/255.;
+  gl_FragColor=vec4(col+uLight*glass*(coverage-col),coverage);
 }

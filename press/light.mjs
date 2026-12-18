@@ -14,6 +14,9 @@ export function discharge({ box, camera, fragment, foot, rise }, layerMaker) {
       fragment,
       view: [box.w, box.h],
       camera,
+      fixed: {
+        uLight: document.documentElement.dataset.theme === "light" ? 1 : 0,
+      },
       uniforms: ["uRadius", "uReach", "uGap", "uArc", "uExposure", "uSeed"],
     });
     if (layer) {
