@@ -1,5 +1,5 @@
 import { foundry } from "./solids.mjs";
-import { bed, platen } from "./bed.mjs";
+import { bed, latch, platen } from "./bed.mjs";
 import { capacitor } from "./banks.mjs";
 import { gantry, spindle } from "./head.mjs";
 import { relay } from "./relays.mjs";
@@ -22,9 +22,13 @@ export function machine(cut = false) {
   gantry(f);
   spindle(f);
   for (const s of [-1, 1]) {
+    latch(f,s)
     const terminal = capacitor(f, s * 207);
     relay(f, s * 210);
     f.group(s < 0 ? "west-bus" : "east-bus");
+    const charge=f.port([s*164,34,7],[0,0,1],2.8,{insulated:true})
+    const contact=f.port([s*210+17,66,79],[0,0,1],2.8,{insulated:true})
+    f.route("charging-cable","cord",[charge,[s*164,34,126],[contact[0],66,126],contact],2.8,24,{limp:true,wrap:4.5})
     f.route(
       "high-lead",
       "cord",

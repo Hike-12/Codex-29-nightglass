@@ -6,11 +6,11 @@ const model = pressModel();
 export function poses() {
   const poses = new Map();
   function add(time, kv) {
-    const { stroke, relay } = model.at(time, kv);
-    const key = stroke.toFixed(8) + "/" + relay.toFixed(8);
+    const { stroke, relay, latch } = model.at(time, kv);
+    const key = [stroke,relay,latch].map(s=>s.toFixed(8)).join('/')
     if (!poses.has(key))
       poses.set(key, {
-        shares: { stroke, relay },
+        shares: { stroke, relay, latch },
         label: `${time.toFixed(4)}s ${kv}kV`,
       });
   }
@@ -32,7 +32,7 @@ export function poses() {
   return [...poses.values()];
 }
 
-// All strokes run in parallel and cannot overtake. Require one ordering which
+// The parts move on separate axes. Require one ordering which
 // satisfies every measured front/back pair in the entire sequence.
 function order({ items, overlaps }, draft) {
   const next = items.map(() => new Set());

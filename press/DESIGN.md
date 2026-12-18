@@ -31,6 +31,8 @@ Each bank has 17 staggered metal electrodes and 16 gaps with a nominal relative 
 
 The cylinder axis is (0, 17). The center piston travels from z = 340 down to 239 at the 50 kV setting. Its 118 mm rod runs from the crosshead to the underside of the piston, through the packing and between the two halves of the beam. The bore has 0.35 mm radial clearance to the piston ring. Four tie rods clamp the upper cylinder between flanges. The section removes the near halves of the barrel, leaving the moving piston and the far wall intact. The side stabilizers slide into separate guide barrels.
 
+Two radial dogs hold the rim at 42° and 138°, midway between retaining screws. A shoe on each radial slide travels 14 mm from radii 134–144 to 120–130. It skims the z = 38 flange and clears the z = 40 seal. A base, vertical saddle, barrel, packing nut, wiper, sliding shank, toe, replaceable pad and fasteners make up each latch. The pressure sequence locks both shoes during charge, waits for the ram to return above the plate, then releases them.
+
 ## Operation and checks
 
 The initial view holds an exposure. Set a combined firing potential, fire, pause, resume or scrub the shot, and toggle the cutaway at any point. Zoom and pan expose the workmanship at full resolution. Inspect the plate face-on after a pulse. Keyboard and touch provide equivalent controls. With reduced motion, firing advances directly to a still exposure and the scrubber can select every phase. No ambient strobe or continuous camera motion.

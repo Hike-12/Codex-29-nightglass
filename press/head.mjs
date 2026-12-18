@@ -15,7 +15,7 @@ import {
 } from "./solids.mjs";
 
 export function gantry(f) {
-  const { group, block, disc, hex, bolt, bolts, port, route } = f;
+  const { group, block, disc, hex, bolt, port, route } = f;
   group("gantry");
   const rear = plan(0, -128, 108, 40, 1);
   for (const x of [-82, 82]) {
@@ -54,10 +54,12 @@ export function gantry(f) {
   block("upper-flange", "iron", beam, 272, 4, { inner: inset(beam, 276, 3) });
   for (const x of [-33, 33])
     for (const y of [-99, -57, -15]) bolt(Z(x, y), 276, 3.7);
-  const headBlock = plan(0, 17, 162, 46, 6);
-  block("nose", "iron", headBlock, 252, 24, {
-    inner: inset(headBlock, 276) + line(K.sideSeam(headBlock, 258, P), "mid"),
-  });
+  for(const sign of [-1,1]) {
+    const headBlock = plan(sign*50.5, 17, 61, 46, 4);
+    block("nose", "iron", headBlock, 252, 24, {
+      inner: inset(headBlock, 276) + line(K.sideSeam(headBlock, 258, P), "mid"),
+    });
+  }
   for (const x of [-63, -33, 33, 63])
     bolt(G.frameAlong([x, 40, 267], front), 0, 3.65);
   for (const x of [-62, 62]) {
@@ -75,22 +77,31 @@ export function gantry(f) {
     disc("feed-keeper", "brass", F, 298, 301, 8.6);
   }
   const C = Z(0, 17);
-  disc("ram-flange", "gun", C, 276, 281, 21.8, {
-    inner: ports(C, 281, 19.2, 12, 1.55),
-  });
-  disc("cylinder", "alloy", C, 281, 322, 17, {
-    inner: ribs(C, 284, 318, 17, 32, "lo")+seam(C,320,17,"hi"),
-  });
-  for(let i=0;i<4;i++){
-    const z=322+i*6
-    disc("heat-sink","gun",C,z,z+3,20.5,{inner:seam(C,z+2,20.5,'mid')})
-    disc("liner","alloy",C,z+3,z+6,16.5)
+  for (const near of [false,true]) {
+    const sleeve=(name,mat,z,h,r,details='',bore=12)=>
+      f.shell(name,mat,0,17,z,h,bore,r,near,near?details:'')
+    sleeve("seal","rubber",233,2,14,'',7.7)
+    sleeve("packing","brass",235,3,16.6,'',7.7)
+    sleeve("guide","alloy",238,9,15.5,seam(C,243,15.5))
+    sleeve("trunnion","gun",247,32,20,ribs(C,250,275,20,26,"mid"))
+    sleeve("ram-flange","gun",279,5,23.8,seam(C,281,23.8,'mid'))
+    sleeve("cylinder","alloy",284,38,17,
+      ribs(C,287,318,17,32,"lo")+seam(C,320,17,"hi"))
+    for(let i=0;i<4;i++){
+      const z=322+i*6
+      sleeve("heat-sink","gun",z,3,19.4,seam(C,z+2,19.4,'mid'))
+      sleeve("liner","alloy",z+3,3,16.5)
+    }
+    sleeve("ram-seal","rubber",346,3,17.5)
   }
-  disc("ram-seal", "rubber", C, 346, 349, 17.5);
-  disc("valve", "copper", C, 349, 355, 19.8, {
-    inner: seam(C, 352, 19.8) + ring(C, 355, 17),
+  disc("valve", "copper", C, 349, 355, 23.8, {
+    inner: seam(C, 352, 23.8) + ring(C, 355, 17)+ports(C,355,13.5,8,1.4),
   });
-  bolts(C, 355, 15, 6, 2.1, { mat: "gun" });
+  for(const x of [-15,15]) for(const y of [2,32]){
+    const A=Z(x,y)
+    disc('cylinder-stud','brass',A,284,349,1.42)
+    bolt(A,355,2.4,{mat:'gun'})
+  }
   hex("plug", "brass", C, 355, 362, 9, { inner: socket(C, 362, 7) });
   for (const x of [-38,38]){
     const F=Z(x,17)
@@ -118,23 +129,26 @@ export function spindle(f) {
   group("spindle");
   const C = Z(0, 17);
   const ride = "stroke";
-  const plate = plan(0, 17, 104, 36, 5);
-  block("end-plate", "gun", plate, 247, 5, {
-    inner: line(K.sideSeam(plate, 249, P), "mid"),
-  });
-  for (const x of [-38, 0, 38]) {
+  for (const x of [-38,38]) {
+    const plate = plan(x, 17, 32, 36, 5);
+    block("end-plate", "gun", plate, 247, 5, {
+      inner: line(K.sideSeam(plate, 249, P), "mid"),
+    });
     const F = Z(x, 17);
-    const r = x === 0 ? 15.5 : 9;
+    const r = 9;
     disc("cylinder-end", "alloy", F, 239, 247, r, { inner: seam(F, 243, r) });
     disc("packing", "brass", F, 235, 239, r + 1.3);
     disc("wiper", "rubber", F, 233, 235, r - 1);
     slide("piston", "chrome", [x, 17, 233], 11, r - 3.25, ride);
     disc("rod-anchor", "brass", F, 219, 222, r, { ride });
-    if (x) {
-      disc("rod-seat", "gun", F, 206, 210, 9, { ride });
-      hex("rod-cap", "brass", F, 201, 206, 6.5, { ride });
-    }
+    disc("rod-seat", "gun", F, 206, 210, 9, { ride });
+    hex("rod-cap", "brass", F, 201, 206, 6.5, { ride });
   }
+  disc("ram-foot","brass",C,219,222,14,{ride,inner:ring(C,222,11)})
+  disc("ram","chrome",C,222,340,7.3,{ride,tone:'hi'})
+  disc("piston","copper",C,340,342,11.4,{ride})
+  disc("piston-ring","rubber",C,342,344,11.65,{ride})
+  disc("piston-crown","brass",C,344,346,11.4,{ride,inner:ring(C,346,9)})
   const crosshead = plan(0, 17, 101, 33, 6);
   block("crosshead", "alloy", crosshead, 210, 9, {
     ride,

@@ -17,7 +17,8 @@ export function pressModel() {
   const held = strike + 0.42;
   const rest = 126,
     travel = rest - 25,
-    bridgeTravel = 13;
+    bridgeTravel = 13,
+    latchTravel = 14;
   const limit = (f) => Math.min(1, Math.max(0, f));
   const ramp = (a, b, t) => {
     const f = limit((t - a) / (b - a));
@@ -41,6 +42,7 @@ export function pressModel() {
     const gate = ramp(1.2, 2.38, t) - ramp(open + 0.2, end, t);
     const stroke = ((rest - 0.5 * target) * gate) / travel;
     const relay = ramp(strike - 0.45, strike, t) - ramp(open, open + 0.2, t);
+    const latch = ramp(.04,.73,t)-ramp(end-.52,end,t)
     const initial =
       target * 1000 * (1 - Math.exp(-Math.min(t, strike) / chargeRC));
     const elapsed = (Math.max(strike, Math.min(open, t)) - strike) / stretch;
@@ -58,6 +60,7 @@ export function pressModel() {
       target,
       stroke,
       relay,
+      latch,
       gap,
       v,
       energy,
@@ -74,5 +77,5 @@ export function pressModel() {
       phase: phase(t),
     };
   }
-  return { at, rest, travel, bridgeTravel, end, strike, open, held, cell, C };
+  return { at, rest, travel, bridgeTravel, latchTravel, end, strike, open, held, cell, C };
 }
