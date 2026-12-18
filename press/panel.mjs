@@ -18,7 +18,6 @@ const icons = {
   pause: "M7.7 5v14M16.3 5v14",
   rewind: "M4 5v14M19 5 8 12l11 7z",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
-  next: "M5 12h14M13 6l6 6-6 6",
 };
 export const icon = (name) =>
   `<svg class="icon i-${name}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
@@ -35,21 +34,23 @@ export function panel(items, box) {
   const segments = items.map((i) => i.svg);
   // Keep large immobile runs on cached layers. The original painter order
   // is unchanged even where the nose casting hides the active piston.
-  const front=[]
-  let band=[],isLive=false
+  const front = [];
+  let band = [],
+    isLive = false;
   function flush() {
-    if(band.length) front.push(plane(band.join(''),isLive?'moving':'fixed'))
-    band=[]
+    if (band.length)
+      front.push(plane(band.join(""), isLive ? "moving" : "fixed"));
+    band = [];
   }
-  for(const item of items.slice(split)) {
-    const live=item.move.some(v=>v!==0)||item.name.endsWith('.lens')
-    if(live!==isLive) {
-      flush()
-      isLive=live
+  for (const item of items.slice(split)) {
+    const live = item.move.some((v) => v !== 0) || item.name.endsWith(".lens");
+    if (live !== isLive) {
+      flush();
+      isLive = live;
     }
-    band.push(item.svg)
+    band.push(item.svg);
   }
-  flush()
+  flush();
   const plate = K.topMatrix([0, 17], 46, P);
   const shadow = `<defs>
     <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>

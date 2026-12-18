@@ -1,5 +1,5 @@
 import { K, G } from "./kit.mjs";
-import {pressModel} from './model.mjs'
+import { pressModel } from "./model.mjs";
 import {
   P,
   Z,
@@ -28,21 +28,28 @@ function grille(x, y, z, width, count, face = "left") {
 
 // Contact shadows fall on the deck, clipped to its own top surface.
 function interruptions(deck) {
-  const outline=K.pathOf(K.roundedPlan(deck,8),true)
-  const objects=[plan(-210,99,114,76,6),plan(210,99,114,76,6),
-    plan(-207,-24,131,130,13),plan(207,-24,131,130,13),
-    plan(-82,-128,46,40,5),plan(82,-128,46,40,5)]
-  const footprint=objects.map(p=>K.pathOf(K.roundedPlan(p),true)).join('')
-  return `<g transform="${K.topMatrix([0,0],0,P)}">
+  const outline = K.pathOf(K.roundedPlan(deck, 8), true);
+  const objects = [
+    plan(-210, 99, 114, 76, 6),
+    plan(210, 99, 114, 76, 6),
+    plan(-207, -24, 131, 130, 13),
+    plan(207, -24, 131, 130, 13),
+    plan(-82, -128, 46, 40, 5),
+    plan(82, -128, 46, 40, 5),
+  ];
+  const footprint = objects
+    .map((p) => K.pathOf(K.roundedPlan(p), true))
+    .join("");
+  return `<g transform="${K.topMatrix([0, 0], 0, P)}">
     <defs><clipPath id="face"><path d="${outline}"/></clipPath>
       <filter id="contact" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.3"/></filter></defs>
     <g clip-path="url(#face)" fill="#070c13">
       <g filter="url(#contact)" opacity=".62" transform="translate(3 -1)">
         <path d="${footprint}"/><circle cx="0" cy="17" r="135"/>
-        ${[-1,1].map(s=>`<rect transform="translate(0 17) rotate(${s<0?138:42})" x="144" y="-17" width="36" height="34" rx="3"/>`).join('')}
+        ${[-1, 1].map((s) => `<rect transform="translate(0 17) rotate(${s < 0 ? 138 : 42})" x="144" y="-17" width="36" height="34" rx="3"/>`).join("")}
       </g>
     </g>
-  </g>`
+  </g>`;
 }
 
 export function bed({ group, block, disc, bolt }) {
@@ -80,7 +87,10 @@ export function bed({ group, block, disc, bolt }) {
   const deck = plan(0, 0, 610, 310, 20);
   block("table", "iron", deck, -7, 7, {
     bevel: 1.4,
-    inner: interruptions(deck)+inset(deck, 0, 4, "mid") + inset(deck, 0, 6, "faint"),
+    inner:
+      interruptions(deck) +
+      inset(deck, 0, 4, "mid") +
+      inset(deck, 0, 6, "faint"),
   });
   for (const x of [-283, 283]) {
     for (const y of [-132, 132]) {
@@ -95,34 +105,40 @@ export function bed({ group, block, disc, bolt }) {
   }
 }
 
-export function latch({group,casting,disc,hex,bolt,slide},sign) {
-  group(sign<0?'west-lock':'east-lock')
-  const a=Math.PI*42/180
-  const X=sign*Math.cos(a),Y=Math.sin(a)
-  const axis=[X,Y,0]
-  const plane=z=>G.frameAlong([0,17,z],axis)
-  const foot=(r,d=0)=>Z(r*X-Y*d,17+r*Y+X*d)
-  const move=axis.map(c=>-c*pressModel().latchTravel)
-  const moving={ride:'latch',move}
-  casting("flange","gun",plane(3),144,178,31,6,1.4)
-  for (const r of [149,173]) for (const d of [-10.5,10.5]) {
-    bolt(foot(r,d),6,2.8)
-  }
-  const upright=foot(161)
-  disc("boss","brass",upright,6,10,10.5,{inner:seam(upright,8,10.5,'hi')})
-  disc("pedestal","iron",upright,10,32,8.5,{inner:ribs(upright,12,30,8.5,16,'mid')})
-  disc("shoulder","alloy",upright,32,36,10)
-  const F=plane(46)
-  casting("barrel","iron",F,152,173,21,20,2)
-  disc("port","gun",F,173,175,8.5)
-  hex("bleed","brass",F,175,179,6,{inner:ring(F,179,3.5,'lo')})
-  disc("gland","brass",F,149,152,8.5)
-  disc("wiper","gun",F,148,149,6.5)
-  slide("shank","chrome",G.pointOf(F,148,0,0),4,4,'latch',move)
-  casting("shoe","brass",F,134,144,16,12,1.5,moving)
-  casting("pad","gun",plane(39),134,144,12,2,.35,moving)
-  bolt(foot(139),52,3.5,{...moving,mat:"alloy"})
-  for(const d of [-5,5]) bolt(foot(163,d),56,2.4,{mat:'gun'})
+export function latch({ group, casting, disc, hex, bolt, slide }, sign) {
+  group(sign < 0 ? "west-lock" : "east-lock");
+  const a = (Math.PI * 42) / 180;
+  const X = sign * Math.cos(a),
+    Y = Math.sin(a);
+  const axis = [X, Y, 0];
+  const plane = (z) => G.frameAlong([0, 17, z], axis);
+  const foot = (r, d = 0) => Z(r * X - Y * d, 17 + r * Y + X * d);
+  const move = axis.map((c) => -c * pressModel().latchTravel);
+  const moving = { ride: "latch", move };
+  casting("flange", "gun", plane(3), 144, 178, 31, 6, 1.4);
+  for (const r of [149, 173])
+    for (const d of [-10.5, 10.5]) {
+      bolt(foot(r, d), 6, 2.8);
+    }
+  const upright = foot(161);
+  disc("boss", "brass", upright, 6, 10, 10.5, {
+    inner: seam(upright, 8, 10.5, "hi"),
+  });
+  disc("pedestal", "iron", upright, 10, 32, 8.5, {
+    inner: ribs(upright, 12, 30, 8.5, 16, "mid"),
+  });
+  disc("shoulder", "alloy", upright, 32, 36, 10);
+  const F = plane(46);
+  casting("barrel", "iron", F, 152, 173, 21, 20, 2);
+  disc("port", "gun", F, 173, 175, 8.5);
+  hex("bleed", "brass", F, 175, 179, 6, { inner: ring(F, 179, 3.5, "lo") });
+  disc("gland", "brass", F, 149, 152, 8.5);
+  disc("wiper", "gun", F, 148, 149, 6.5);
+  slide("shank", "chrome", G.pointOf(F, 148, 0, 0), 4, 4, "latch", move);
+  casting("shoe", "brass", F, 134, 144, 16, 12, 1.5, moving);
+  casting("pad", "gun", plane(39), 134, 144, 12, 2, 0.35, moving);
+  bolt(foot(139), 52, 3.5, { ...moving, mat: "alloy" });
+  for (const d of [-5, 5]) bolt(foot(163, d), 56, 2.4, { mat: "gun" });
 }
 
 export function platen({ group, disc, turn, bolts }) {
@@ -159,7 +175,11 @@ export function platen({ group, disc, turn, bolts }) {
       ring(F, 38, 119.5, "lo") +
       holes(F, 38, 128, 120, 0.55, "mid"),
   });
-  bolts(F, 38, 124, 30, 3.15, { mat: "gun", name: "retaining-screw", phase:Math.PI/30 });
+  bolts(F, 38, 124, 30, 3.15, {
+    mat: "gun",
+    name: "retaining-screw",
+    phase: Math.PI / 30,
+  });
   disc("seal", "rubber", F, 38, 40, 118.5);
   disc("backing-electrode", "copper", F, 40, 42, 117, {
     tone: "hi",
@@ -180,7 +200,9 @@ export function platen({ group, disc, turn, bolts }) {
       ring(F, 46, 112.7, "mid") +
       line(ticks, "mid") +
       ring(F, 46, 108.5, "lo") +
-      '<g opacity=".44">'+repeat(4,i=>ring(F,46,(i+1)*25,'mid'))+'</g>'+
+      '<g opacity=".44">' +
+      repeat(4, (i) => ring(F, 46, (i + 1) * 25, "mid")) +
+      "</g>" +
       ring(F, 46, 3.6, "mid") +
       seam(F, 44, 114, "mid"),
   });

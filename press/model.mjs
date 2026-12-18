@@ -2,11 +2,22 @@
 export function pressModel() {
   // Two parallel packs of 17 staggered plates. Only the facing area counts.
   // Dimensions are millimetres. The spacer thickness sets the nominal 2 nF.
-  const cell = { gaps: 16, foil: .75, width: 50, depth: 46, corner: 2, offset: 2.5, permittivity: 25 }
-  const eps = 8.8541878128e-12 * cell.permittivity
-  const area = ((cell.width-2*cell.offset)*cell.depth - (4-Math.PI)*cell.corner**2)*1e-6
-  cell.spacing = eps*cell.gaps*area/2e-9*1e3
-  const C = 2*eps*cell.gaps*area/(cell.spacing*1e-3),
+  const cell = {
+    gaps: 16,
+    foil: 0.75,
+    width: 50,
+    depth: 46,
+    corner: 2,
+    offset: 2.5,
+    permittivity: 25,
+  };
+  const eps = 8.8541878128e-12 * cell.permittivity;
+  const area =
+    ((cell.width - 2 * cell.offset) * cell.depth -
+      (4 - Math.PI) * cell.corner ** 2) *
+    1e-6;
+  cell.spacing = ((eps * cell.gaps * area) / 2e-9) * 1e3;
+  const C = (2 * eps * cell.gaps * area) / (cell.spacing * 1e-3),
     chargeRC = 90e6 * C,
     load = 12_500,
     pulseRC = load * C;
@@ -42,7 +53,7 @@ export function pressModel() {
     const gate = ramp(1.2, 2.38, t) - ramp(open + 0.2, end, t);
     const stroke = ((rest - 0.5 * target) * gate) / travel;
     const relay = ramp(strike - 0.45, strike, t) - ramp(open, open + 0.2, t);
-    const latch = ramp(.04,.73,t)-ramp(end-.52,end,t)
+    const latch = ramp(0.04, 0.73, t) - ramp(end - 0.52, end, t);
     const initial =
       target * 1000 * (1 - Math.exp(-Math.min(t, strike) / chargeRC));
     const elapsed = (Math.max(strike, Math.min(open, t)) - strike) / stretch;
@@ -77,5 +88,17 @@ export function pressModel() {
       phase: phase(t),
     };
   }
-  return { at, rest, travel, bridgeTravel, latchTravel, end, strike, open, held, cell, C };
+  return {
+    at,
+    rest,
+    travel,
+    bridgeTravel,
+    latchTravel,
+    end,
+    strike,
+    open,
+    held,
+    cell,
+    C,
+  };
 }

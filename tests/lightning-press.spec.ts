@@ -1,162 +1,218 @@
-import {expect,test,type Page} from "@playwright/test"
-import {readFile} from "node:fs/promises"
-import {resolve} from "node:path"
-import {pathToFileURL} from "node:url"
-import {pressModel} from "../press/model.mjs"
-import {grow} from "../press/figure.mjs"
+import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { pressModel } from "../press/model.mjs";
+import { grow } from "../press/figure.mjs";
 
-const model=pressModel()
-const url='/lightning-press.html'
-test.describe.configure({mode:'default',timeout:60_000})
+const model = pressModel();
+const url = "/lightning-press.html";
+test.describe.configure({ mode: "default", timeout: 60_000 });
 
-const set=async (page:Page,id:string,amount:number)=>{
-  await page.locator('#'+id).evaluate((el:HTMLInputElement,n)=>{
-    el.value=String(n)
-    el.dispatchEvent(new Event('input',{bubbles:true}))
-  },amount)
-}
+const set = async (page: Page, id: string, amount: number) => {
+  await page.locator("#" + id).evaluate((el: HTMLInputElement, n) => {
+    el.value = String(n);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, amount);
+};
 
-test('stack capacitance, actuator travel, charge and pulse conservation',()=>{
-  expect(model.C).toBeCloseTo(4e-9,19)
-  expect(model.cell.gaps).toEqual(16)
-  expect(model.open-model.strike).toBeCloseTo(3.5,10)
-  for(const setting of [50,96,120]){
-    const peak=setting*1000*(1-Math.exp(-2.4/.36))
-    const energy=2e-9*peak*peak
-    const rest=model.at(0,setting)
-    expect(rest.gap).toBe(model.rest)
-    expect(rest.energy).toBe(0)
-    expect(rest.relay).toBe(0)
-    const shot=model.at(model.strike,setting)
-    expect(shot.relay).toBe(1)
-    expect(shot.gap).toBeCloseTo(setting/2,9)
-    expect(shot.v).toBeCloseTo(peak,8)
-    expect(shot.energy).toBeCloseTo(energy,9)
-    const tau=model.at(model.strike+.5,setting)
-    expect(tau.elapsed).toBeCloseTo(.00005,10)
-    expect(tau.v).toBeCloseTo(peak/Math.E,7)
-    expect(tau.current).toBeCloseTo(peak/(Math.E*12500),10)
-    const done=model.at(model.end,setting)
-    expect(done.gap).toBe(126)
-    expect(done.current).toBe(0)
-    expect(done.relay).toBe(0)
-    for(let us=0;us<=350;us+=5) {
-      const q=model.at(model.strike+us*.01,setting)
-      expect(q.energy+q.delivered).toBeCloseTo(energy,8)
-      expect(q.gap).toBeCloseTo(model.rest-model.travel*q.stroke,10)
+test("stack capacitance, actuator travel, charge and pulse conservation", () => {
+  expect(model.C).toBeCloseTo(4e-9, 19);
+  expect(model.cell.gaps).toEqual(16);
+  expect(model.open - model.strike).toBeCloseTo(3.5, 10);
+  for (const setting of [50, 96, 120]) {
+    const peak = setting * 1000 * (1 - Math.exp(-2.4 / 0.36));
+    const energy = 2e-9 * peak * peak;
+    const rest = model.at(0, setting);
+    expect(rest.gap).toBe(model.rest);
+    expect(rest.energy).toBe(0);
+    expect(rest.relay).toBe(0);
+    const shot = model.at(model.strike, setting);
+    expect(shot.relay).toBe(1);
+    expect(shot.gap).toBeCloseTo(setting / 2, 9);
+    expect(shot.v).toBeCloseTo(peak, 8);
+    expect(shot.energy).toBeCloseTo(energy, 9);
+    const tau = model.at(model.strike + 0.5, setting);
+    expect(tau.elapsed).toBeCloseTo(0.00005, 10);
+    expect(tau.v).toBeCloseTo(peak / Math.E, 7);
+    expect(tau.current).toBeCloseTo(peak / (Math.E * 12500), 10);
+    const done = model.at(model.end, setting);
+    expect(done.gap).toBe(126);
+    expect(done.current).toBe(0);
+    expect(done.relay).toBe(0);
+    for (let us = 0; us <= 350; us += 5) {
+      const q = model.at(model.strike + us * 0.01, setting);
+      expect(q.energy + q.delivered).toBeCloseTo(energy, 8);
+      expect(q.gap).toBeCloseTo(model.rest - model.travel * q.stroke, 10);
     }
   }
-  const first=grow(3)
-  expect(first).toEqual(grow(3))
-  expect(first[2].d).not.toBe(grow(4)[2].d)
-})
+  const first = grow(3);
+  expect(first).toEqual(grow(3));
+  expect(first[2].d).not.toBe(grow(4)[2].d);
+});
 
-test('file works offline, including the calibrated meters, sliders and cutaway',async({page,context})=>{
-  const errors:string[]=[]
-  const remote:string[]=[]
-  page.on('pageerror',e=>errors.push(e.message))
-  page.on('request',r=>{if(/^https?:/.test(r.url()))remote.push(r.url())})
-  await context.setOffline(true)
-  await page.goto(pathToFileURL(resolve('public/lightning-press.html')).href)
-  await expect(page.locator('#staticLight')).toHaveCSS('display','none')
-  await expect(page.locator('#gl')).toBeVisible()
-  await expect(page.locator('#phase')).toHaveText('Pulse held')
-  await page.getByRole('button',{name:'Cutaway'}).click()
-  await expect(page.locator('#cut')).toHaveAttribute('aria-pressed','true')
-  await expect(page.locator('.shutter').first()).toHaveCSS('opacity','0')
-  await expect(page.locator('[data-part$=".electrode"]')).toHaveCount(2)
-  await expect(page.locator('[data-part$=".piston-crown"]')).toBeVisible()
-  for(const [v,t] of [[50,0],[50,2.4],[96,2.12],[120,2.9],[50,5.99],[96,7.3]]) {
-    await set(page,'supply',v)
-    await set(page,'time',t)
-    const s=model.at(t,v)
-    await expect(page.locator('#volts')).toHaveText((s.v/1000).toFixed(1))
-    await expect(page.locator('#joules')).toHaveText(s.energy.toFixed(2))
-    await expect(page.locator('#distance')).toHaveText(s.gap.toFixed(1))
-    await expect(page.locator('#amperes')).toHaveText(s.current.toFixed(2)+' A')
-    for(const [id,angle] of [['energy',s.energy/30],['voltage',s.v/120000]] as const) {
-      const rotation=await page.locator(`[data-needle=${id}]`).getAttribute('transform')
-      expect(Number(rotation?.slice(7,-1))).toBeCloseTo(-108+216*angle,8)
+test("file works offline, including the calibrated meters, sliders and cutaway", async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  const remote: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) remote.push(r.url());
+  });
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(resolve("public/lightning-press.html")).href);
+  await expect(page.locator("#staticLight")).toHaveCSS("display", "none");
+  await expect(page.locator("#gl")).toBeVisible();
+  await expect(page.locator("#phase")).toHaveText("Pulse held");
+  await page.getByRole("button", { name: "Cutaway" }).click();
+  await expect(page.locator("#cut")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".shutter").first()).toHaveCSS("opacity", "0");
+  await expect(page.locator('[data-part$=".electrode"]')).toHaveCount(2);
+  await expect(page.locator('[data-part$=".piston-crown"]')).toBeVisible();
+  for (const [v, t] of [
+    [50, 0],
+    [50, 2.4],
+    [96, 2.12],
+    [120, 2.9],
+    [50, 5.99],
+    [96, 7.3],
+  ]) {
+    await set(page, "supply", v);
+    await set(page, "time", t);
+    const s = model.at(t, v);
+    await expect(page.locator("#volts")).toHaveText((s.v / 1000).toFixed(1));
+    await expect(page.locator("#joules")).toHaveText(s.energy.toFixed(2));
+    await expect(page.locator("#distance")).toHaveText(s.gap.toFixed(1));
+    await expect(page.locator("#amperes")).toHaveText(
+      s.current.toFixed(2) + " A",
+    );
+    for (const [id, angle] of [
+      ["energy", s.energy / 30],
+      ["voltage", s.v / 120000],
+    ] as const) {
+      const rotation = await page
+        .locator(`[data-needle=${id}]`)
+        .getAttribute("transform");
+      expect(Number(rotation?.slice(7, -1))).toBeCloseTo(-108 + 216 * angle, 8);
     }
-    const motion=await page.locator('[data-drive]').evaluateAll(els=>els.map(el=>{
-      const g=el as SVGGElement
-      const {e,f}=g.transform.baseVal.getItem(0).matrix
-      return {x:e,y:f,axis:g.dataset.vector!.split(',').map(Number),drive:g.dataset.drive!}
-    }))
-    expect(new Set(motion.map(m=>m.drive))).toEqual(new Set(['stroke','relay','latch']))
-    for(const {x,y,axis,drive} of motion) {
-      expect(x).toBeCloseTo(s[drive]*axis[0],4)
-      expect(y).toBeCloseTo(s[drive]*axis[1],4)
+    const motion = await page.locator("[data-drive]").evaluateAll((els) =>
+      els.map((el) => {
+        const g = el as SVGGElement;
+        const { e, f } = g.transform.baseVal.getItem(0).matrix;
+        return {
+          x: e,
+          y: f,
+          axis: g.dataset.vector!.split(",").map(Number),
+          drive: g.dataset.drive!,
+        };
+      }),
+    );
+    expect(new Set(motion.map((m) => m.drive))).toEqual(
+      new Set(["stroke", "relay", "latch"]),
+    );
+    for (const { x, y, axis, drive } of motion) {
+      expect(x).toBeCloseTo(s[drive] * axis[0], 4);
+      expect(y).toBeCloseTo(s[drive] * axis[1], 4);
     }
   }
-  await set(page,'pulse',50)
-  await expect(page.locator('#time')).toHaveValue('2.9')
-  await expect(page.locator('#micros')).toHaveText('50 µs')
-  await page.keyboard.press('c')
-  await expect(page.locator('#cut')).toHaveAttribute('aria-pressed','false')
-  expect(errors).toEqual([])
-  expect(remote).toEqual([])
-})
+  await set(page, "pulse", 50);
+  await expect(page.locator("#time")).toHaveValue("2.9");
+  await expect(page.locator("#micros")).toHaveText("50 µs");
+  await page.keyboard.press("c");
+  await expect(page.locator("#cut")).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+  expect(remote).toEqual([]);
+});
 
-test('fire, pause, run through return, magnify and download the exposed print',async({page})=>{
-  await page.goto(url)
-  await page.locator('#stage').focus()
-  await page.keyboard.press("Space")
-  await expect(page.locator('#phase')).toHaveText(/Charging|Lowering/,{timeout:12000})
-  await page.keyboard.press('k')
-  const time=await page.locator('#time').inputValue()
-  await page.waitForTimeout(140)
-  expect(await page.locator('#time').inputValue()).toBe(time)
-  await page.keyboard.press('k')
-  await expect(page.locator('#phase')).toHaveText('Complete',{timeout:27000})
-  await expect(page.locator('#distance')).toHaveText('126.0')
-  await page.locator('#in').click()
-  await expect(page.locator('#zoom')).toHaveText("145%")
-  await page.keyboard.press("0")
-  await expect(page.locator('#zoom')).toHaveText("100%")
-  await page.locator('#print').click()
-  const sample=await page.locator('#print-pattern path').first().getAttribute('d')
-  expect(sample?.length).toBeGreaterThan(500)
-  const download=page.waitForEvent('download')
-  await page.locator('#save').click()
-  const svg=await readFile(await (await download).path(),'utf8')
-  expect(svg).toContain(sample)
-  expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"')
-  expect(svg).not.toContain('<script')
-  await page.keyboard.press('Escape')
-  await page.locator('#reset').click()
-  await expect(page.locator('#phase')).toHaveText('Ready')
-  await expect(page.locator('#print')).toBeDisabled()
-})
+test("fire, pause, run through return, magnify and download the exposed print", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.locator("#stage").focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("#phase")).toHaveText(/Charging|Lowering/, {
+    timeout: 12000,
+  });
+  await page.keyboard.press("k");
+  const time = await page.locator("#time").inputValue();
+  await page.waitForTimeout(140);
+  expect(await page.locator("#time").inputValue()).toBe(time);
+  await page.keyboard.press("k");
+  await expect(page.locator("#phase")).toHaveText("Complete", {
+    timeout: 27000,
+  });
+  await expect(page.locator("#distance")).toHaveText("126.0");
+  await page.locator("#in").click();
+  await expect(page.locator("#zoom")).toHaveText("145%");
+  await page.keyboard.press("0");
+  await expect(page.locator("#zoom")).toHaveText("100%");
+  await page.locator("#print").click();
+  const sample = await page
+    .locator("#print-pattern path")
+    .first()
+    .getAttribute("d");
+  expect(sample?.length).toBeGreaterThan(500);
+  const download = page.waitForEvent("download");
+  await page.locator("#save").click();
+  const svg = await readFile(await (await download).path(), "utf8");
+  expect(svg).toContain(sample);
+  expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+  expect(svg).not.toContain("<script");
+  await page.keyboard.press("Escape");
+  await page.locator("#reset").click();
+  await expect(page.locator("#phase")).toHaveText("Ready");
+  await expect(page.locator("#print")).toBeDisabled();
+});
 
-test('phone layout, still phases, new patterns, and a complete SVG fallback',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'})
-  await page.addInitScript(()=>{
-    const original=HTMLCanvasElement.prototype.getContext
-    Object.defineProperty(HTMLCanvasElement.prototype,"getContext",{value:function(kind:string,...args:unknown[]){
-      return kind.startsWith('webgl')?null:Reflect.apply(original,this,[kind,...args])
-    }})
-  })
-  await page.setViewportSize({width:390,height:844})
-  await page.goto(url)
-  const branches=page.locator('#crystal path').first()
-  await expect(branches).toBeVisible()
-  const shot=await branches.getAttribute('d')
-  await page.locator('#fire').click()
-  expect(await branches.getAttribute('d')).not.toEqual(shot)
-  await page.waitForTimeout(250)
-  await expect(page.locator('#time')).toHaveValue('2.82')
-  await page.getByRole('button',{name:'Advance one phase'}).click()
-  await expect(page.locator('#time')).toHaveValue('5.9')
-  await page.locator('#guide').click()
-  await expect(page.locator('#help')).toBeVisible()
-  await page.locator('#closeGuide').click()
-  await page.locator('#print').click()
-  await expect(page.locator('#save')).toBeInViewport()
-  await page.locator('#closePrint').click()
-  for(const [width,height] of [[320,640],[375,812],[390,844],[768,1024],[1024,768],[1280,720],[1920,1080]]) {
-    await page.setViewportSize({width,height})
-    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    for(const id of ['cut','print','fire','supply','time','pulse']) await expect(page.locator('#'+id)).toBeVisible()
+test("phone layout, still phases, new patterns, and a complete SVG fallback", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (kind: string, ...args: unknown[]) {
+        return kind.startsWith("webgl")
+          ? null
+          : Reflect.apply(original, this, [kind, ...args]);
+      },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url);
+  const branches = page.locator("#crystal path").first();
+  await expect(branches).toBeVisible();
+  const shot = await branches.getAttribute("d");
+  await page.locator("#fire").click();
+  expect(await branches.getAttribute("d")).not.toEqual(shot);
+  await page.waitForTimeout(250);
+  await expect(page.locator("#time")).toHaveValue("2.82");
+  await page.getByRole("button", { name: "Advance one phase" }).click();
+  await expect(page.locator("#time")).toHaveValue("5.9");
+  await page.locator("#guide").click();
+  await expect(page.locator("#help")).toBeVisible();
+  await page.locator("#closeGuide").click();
+  await page.locator("#print").click();
+  await expect(page.locator("#save")).toBeInViewport();
+  await page.locator("#closePrint").click();
+  for (const [width, height] of [
+    [320, 640],
+    [375, 812],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      )
+      .toBe(true);
+    for (const id of ["cut", "print", "fire", "supply", "time", "pulse"])
+      await expect(page.locator("#" + id)).toBeVisible();
   }
-})
+});

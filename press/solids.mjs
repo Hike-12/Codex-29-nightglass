@@ -23,11 +23,11 @@ export const P = K.fitProjection(
   { pad: 18, azimuth, elevation },
 );
 
-export const up = [0, 0, 1],
-  front = [0, 1, 0],
+const up = [0, 0, 1];
+export const front = [0, 1, 0],
   side = [1, 0, 0];
 export const Z = (x, y) => G.frameAlong([x, y, 0], up);
-export const at = (F, s) => G.pointOf(F, s, 0, 0);
+const at = (F, s) => G.pointOf(F, s, 0, 0);
 export const plan = (x, y, w, d, r = 2) => ({
   x: x - w / 2,
   y: y - d / 2,
@@ -64,7 +64,7 @@ export const ribs = (F, z0, z1, r, n, tone = "lo", twist = 0) =>
     G.ribsOf(F, z0, z1, r, n, P, { fade: [0.06, 0.62], seams: true, twist }),
     { tone },
   );
-export const hexagon = (F, z, r) =>
+const hexagon = (F, z, r) =>
   K.pathOf(
     Array.from({ length: 6 }, (_, i) =>
       K.iso(G.pointOf(F, z, r, (i * Math.PI) / 3), P),
@@ -88,7 +88,7 @@ export function ports(F, z, r, n, size = 2.5) {
 }
 
 export function foundry({ cut = false } = {}) {
-  const R = A.recorder(P, { order: [...Object.keys(moves),'latch'] });
+  const R = A.recorder(P, { order: [...Object.keys(moves), "latch"] });
   let piece = "deck";
   const group = (name) => {
     piece = name;
@@ -99,7 +99,7 @@ export function foundry({ cut = false } = {}) {
     const { ride, cover = false, marker = "" } = options;
     const move = options.move ?? moves[ride];
     const shape = body({ name: id, ground: !!options.ground });
-    const svg = `<g class="${material}${cover ? " shutter" : ""}" data-part="${id}"${ride ? ` data-drive="${ride}" data-vector="${K.axisVector(P,move).join(',')}"` : ""}${marker ? ` id="${marker}"` : ""}>${draw()}</g>`;
+    const svg = `<g class="${material}${cover ? " shutter" : ""}" data-part="${id}"${ride ? ` data-drive="${ride}" data-vector="${K.axisVector(P, move).join(",")}"` : ""}${marker ? ` id="${marker}"` : ""}>${draw()}</g>`;
     R.put({
       name: id,
       piece,
@@ -139,20 +139,29 @@ export function foundry({ cut = false } = {}) {
       o,
     );
   }
-  function shell(name,mat,x,y,z,h,inside,outside,near,inner='') {
+  function shell(name, mat, x, y, z, h, inside, outside, near, inner = "") {
     // Two sectional casings split in the parting plane of this camera.
     // The front face must never share an order key with the rear face.
-    const start=(P.azimuth - 90 + (near?0:180))*Math.PI/180
-    const arc=r=>Array.from({length:41},(_,i)=>{
-      const theta=start+Math.PI*i/40
-      return [x+r*Math.cos(theta),y+r*Math.sin(theta)]
-    })
-    const poly=arc(outside).concat(arc(inside).reverse())
-    const side=near?1:-1
-    record(name,mat,[x+side*outside*Math.cos(start+Math.PI/2),
-      y+side*outside*Math.sin(start+Math.PI/2),z+h/2],
-      ()=>paint(K.extrude(poly,z,h,P,{convex:false}),{inner}),
-      meta=>A.extruded(poly,z,h,meta),{cover:near})
+    const start = ((P.azimuth - 90 + (near ? 0 : 180)) * Math.PI) / 180;
+    const arc = (r) =>
+      Array.from({ length: 41 }, (_, i) => {
+        const theta = start + (Math.PI * i) / 40;
+        return [x + r * Math.cos(theta), y + r * Math.sin(theta)];
+      });
+    const poly = arc(outside).concat(arc(inside).reverse());
+    const side = near ? 1 : -1;
+    record(
+      name,
+      mat,
+      [
+        x + side * outside * Math.cos(start + Math.PI / 2),
+        y + side * outside * Math.sin(start + Math.PI / 2),
+        z + h / 2,
+      ],
+      () => paint(K.extrude(poly, z, h, P, { convex: false }), { inner }),
+      (meta) => A.extruded(poly, z, h, meta),
+      { cover: near },
+    );
   }
   function turn(name, mat, F, profile, o = {}) {
     const { smooth = false } = o;
@@ -185,7 +194,7 @@ export function foundry({ cut = false } = {}) {
     const end = z + r * 0.65;
     disc(name, mat, F, z, end, r, { ...o, inner: socket(F, end, r) });
   }
-  function bolts(F, z, d, n, size = 3, {phase=0,...o} = {}) {
+  function bolts(F, z, d, n, size = 3, { phase = 0, ...o } = {}) {
     for (let i = 0; i < n; i++)
       bolt(
         G.frameAlong(G.pointOf(F, z, d, phase + (i * 2 * Math.PI) / n), F.a),
@@ -194,7 +203,7 @@ export function foundry({ cut = false } = {}) {
         o,
       );
   }
-  function slide(name, mat, base, len, r, ride, move=moves[ride]) {
+  function slide(name, mat, base, len, r, ride, move = moves[ride]) {
     const F = G.frameAlong(base, move);
     const stroke = Math.hypot(...move);
     const id = "guide-" + R.items.length;
@@ -206,19 +215,43 @@ export function foundry({ cut = false } = {}) {
       () =>
         `<clipPath id="${id}"><path data-hold="" d="${rod.clip}"/></clipPath><g clip-path="url(#${id})">${paint(rod.paths, { tone: "hi" })}</g>`,
       (meta) => A.slide(F, 0, len, r, meta),
-      { ride,move },
+      { ride, move },
     );
   }
-  function casting(name,mat,F,p0,p1,w,h,bevel,o={}) {
-    const u=w/2,v=h/2,k=bevel
-    const outline=[[-u+k,-v],[u-k,-v],[u,-v+k],[u,v-k],[u-k,v],[-u+k,v],[-u,v-k],[-u,-v+k]]
-    record(name,mat,at(F,(p0+p1)/2),()=>paint(G.prismOf(F,outline,p0,p1,P),o),meta=>A.prism(F,outline,p0,p1,meta),o)
+  function casting(name, mat, F, p0, p1, w, h, bevel, o = {}) {
+    const u = w / 2,
+      v = h / 2,
+      k = bevel;
+    const outline = [
+      [-u + k, -v],
+      [u - k, -v],
+      [u, -v + k],
+      [u, v - k],
+      [u - k, v],
+      [-u + k, v],
+      [-u, v - k],
+      [-u, -v + k],
+    ];
+    record(
+      name,
+      mat,
+      at(F, (p0 + p1) / 2),
+      () => paint(G.prismOf(F, outline, p0, p1, P), o),
+      (meta) => A.prism(F, outline, p0, p1, meta),
+      o,
+    );
   }
   function route(label, mat, knots, r, bend, { wrap, limp = false } = {}) {
     const points = bend ? G.fillet(knots, bend, 12, { P, tube: r }) : knots;
     const name = piece + "." + label;
     const rings = wrap
-      ? { pitch: wrap, twist: .78, cross:true, fade: [0.12, 0.82], tone: "mid" }
+      ? {
+          pitch: wrap,
+          twist: 0.78,
+          cross: true,
+          fade: [0.12, 0.82],
+          tone: "mid",
+        }
       : null;
     R.route(name, points, r, { piece, limp });
     T.tubePieces(points, r, P, { maxLength: 24, spacing: 2.1, rings }).forEach(
@@ -259,5 +292,19 @@ export function foundry({ cut = false } = {}) {
     disc(name + "-lip", mat, F, 2.8 * r, 3.15 * r, 1.43 * r);
     return at(F, 3.15 * r);
   }
-  return { R, group, block, disc, turn, hex, bolt, bolts, slide, route, port, shell, casting };
+  return {
+    R,
+    group,
+    block,
+    disc,
+    turn,
+    hex,
+    bolt,
+    bolts,
+    slide,
+    route,
+    port,
+    shell,
+    casting,
+  };
 }

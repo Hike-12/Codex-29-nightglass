@@ -42,23 +42,31 @@ export function relay(f, x) {
   group(x < 0 ? "west-switch" : "east-switch");
   const base = plan(x, 99, 114, 76, 6);
   block("floor", "iron", base, 0, 7, { inner: inset(base, 7, 2.4) });
-  const back = plan(x, 66, 108, 6, 0.8)
-  block("back", "gun",back, 7, 67,{
-    inner:line(K.sideSeam(back,19,P),'mid')+line(K.sideSeam(back,59,P),'mid')
+  const back = plan(x, 66, 108, 6, 0.8);
+  block("back", "gun", back, 7, 67, {
+    inner:
+      line(K.sideSeam(back, 19, P), "mid") +
+      line(K.sideSeam(back, 59, P), "mid"),
   });
-  const terminal=x+17
-  block("feed-strip","alloy",plan(terminal,66,35,12,1),74,5)
-  for(const dx of [-12,12]) bolt(Z(terminal+dx,66),79,2.4,{mat:"gun"})
+  const terminal = x + 17;
+  block("feed-strip", "alloy", plan(terminal, 66, 35, 12, 1), 74, 5);
+  for (const dx of [-12, 12])
+    bolt(Z(terminal + dx, 66), 79, 2.4, { mat: "gun" });
   for (const s of [-1, 1]) {
     const rx = x + 51 * s;
-    const face=K.sideMatrix([rx+3,100],41,P,"right")
-    const vents=`<g transform="${face}">
+    const face = K.sideMatrix([rx + 3, 100], 41, P, "right");
+    const vents = `<g transform="${face}">
       <rect x="-14.5" y="-21" width="28" height="20" rx="1.7" fill="#25303b" stroke="#687889" stroke-width=".48"/>
-      ${repeat(5,j=>`<rect x="-10.5" y="${j*3-18}" width="20" height="1.85" rx=".88" fill="#0c121a" stroke="#4f6072" stroke-width=".35"/>`)}
-    </g>`
-    const cheek=plan(rx,100,6,62,.75)
-    block("cheek", "iron", cheek, 7, 67,{inner:vents+line(K.sideSeam(cheek,13,P),'mid')+line(K.sideSeam(cheek,69,P),'lo')});
-    for (const iy of [80,121]) bolt(Z(rx, iy), 74, 2);
+      ${repeat(5, (j) => `<rect x="-10.5" y="${j * 3 - 18}" width="20" height="1.85" rx=".88" fill="#0c121a" stroke="#4f6072" stroke-width=".35"/>`)}
+    </g>`;
+    const cheek = plan(rx, 100, 6, 62, 0.75);
+    block("cheek", "iron", cheek, 7, 67, {
+      inner:
+        vents +
+        line(K.sideSeam(cheek, 13, P), "mid") +
+        line(K.sideSeam(cheek, 69, P), "lo"),
+    });
+    for (const iy of [80, 121]) bolt(Z(rx, iy), 74, 2);
     const C = Z(x + s * 25, y);
     disc("shoe-mount", "alloy", C, 7, 11, 11.8, {
       inner: ports(C, 11, 10.65, 8, 0.78),
@@ -80,18 +88,22 @@ export function relay(f, x) {
     bolt(B, 71, 3);
   }
   block("shorting-bar", "copper", plan(x, y, 72, 22, 4), 46, 5, { ride });
-  const yoke=plan(x,y,92,23,4)
-  block("yoke", "gun",yoke,66,5,{inner:inset(yoke,71,2)})
-  for (const dx of [-21,21]){
-    disc('insulator-cap','brass',Z(x+dx,y),71,72.5,6,{inner:socket(Z(x+dx,y),72.5,5)})
+  const yoke = plan(x, y, 92, 23, 4);
+  block("yoke", "gun", yoke, 66, 5, { inner: inset(yoke, 71, 2) });
+  for (const dx of [-21, 21]) {
+    disc("insulator-cap", "brass", Z(x + dx, y), 71, 72.5, 6, {
+      inner: socket(Z(x + dx, y), 72.5, 5),
+    });
   }
   const C = Z(x, y);
   disc("bridge-insulator", "ivory", C, 51, 55, 10, { ride });
   slide("armature", "chrome", [x, y, 58], 3, 4.4, ride);
   disc("return-spring-housing", "alloy", C, 58, 66, 9, {
-    inner: ribs(C, 59,65,9,19),
+    inner: ribs(C, 59, 65, 9, 19),
   });
-  disc("magnet", "copper", C, 71, 73, 9.4,{inner:ring(C,73,7.6)+socket(C,73,5.5)})
+  disc("magnet", "copper", C, 71, 73, 9.4, {
+    inner: ring(C, 73, 7.6) + socket(C, 73, 5.5),
+  });
   const face = plan(x, 134, 108, 6, 1);
   const trim = repeat(2, (i) => {
     const dx = x + (2 * i - 1) * 40;

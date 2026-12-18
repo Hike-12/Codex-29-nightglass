@@ -3,11 +3,11 @@ import { P } from "./solids.mjs";
 import { pressModel } from "./model.mjs";
 
 const model = pressModel();
-export function poses() {
+function poses() {
   const poses = new Map();
   function add(time, kv) {
     const { stroke, relay, latch } = model.at(time, kv);
-    const key = [stroke,relay,latch].map(s=>s.toFixed(8)).join('/')
+    const key = [stroke, relay, latch].map((s) => s.toFixed(8)).join("/");
     if (!poses.has(key))
       poses.set(key, {
         shares: { stroke, relay, latch },

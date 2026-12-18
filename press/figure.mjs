@@ -22,8 +22,11 @@ export function grow(seed) {
   }
   for (let i = 0; i < 3560; i++) {
     const a = TAU * random();
-    const lobe = Math.sin(a*5+seed) + .8*Math.sin(a*13+.25*seed) + .45*Math.cos(24*a-seed)
-    const r = Math.sqrt(random()) * Math.min(99.5,83+11*lobe);
+    const lobe =
+      Math.sin(a * 5 + seed) +
+      0.8 * Math.sin(a * 13 + 0.25 * seed) +
+      0.45 * Math.cos(24 * a - seed);
+    const r = Math.sqrt(random()) * Math.min(99.5, 83 + 11 * lobe);
     sites.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
   }
   const grid = Array.from({ length: 22 * 22 }, () => []);
@@ -81,7 +84,7 @@ export function grow(seed) {
     if (nodes.length === end) break;
     begin = end;
   }
-  const widths = [.22,.38,.6,.93,1.27,1.73];
+  const widths = [0.22, 0.38, 0.6, 0.93, 1.27, 1.73];
   const paths = widths.map(() => []);
   const coord = (v) => (Math.round(v * 100) / 100).toString();
   for (let i = nodes.length - 1; i > 0; i--) {
