@@ -1,0 +1,174 @@
+import { G, K } from "./kit.mjs";
+import {
+  P,
+  Z,
+  plan,
+  front,
+  repeat,
+  inset,
+  line,
+  ring,
+  seam,
+  ribs,
+  ports,
+  socket,
+} from "./solids.mjs";
+
+export function gantry(f) {
+  const { group, block, disc, hex, bolt, bolts, port, route } = f;
+  group("gantry");
+  const rear = plan(0, -128, 108, 40, 1);
+  for (const x of [-82, 82]) {
+    const F = Z(x, -128);
+    const foot = plan(x, -128, 46, 40, 5);
+    block("foot", "gun", foot, 0, 10, { inner: inset(foot, 10, 2) });
+    for (const [x1, y1] of K.corners(foot, 6)) bolt(Z(x1, y1), 10, 3.4);
+    disc("boss", "alloy", F, 10, 19, 16.3, { inner: seam(F, 15, 16.3) });
+    disc("packing", "brass", F, 19, 24, 14.7);
+    disc("column", "gun", F, 24, 237, 13, {
+      inner: ribs(F, 29, 232, 13, 22, "mid"),
+    });
+    disc("capital", "brass", F, 237, 243, 15.4, {
+      inner: seam(F, 240, 15.4, "hi"),
+    });
+    disc("crown", "alloy", F, 243, 252, 18.5, { inner: seam(F, 249, 18.5) });
+    const end = plan(Math.sign(x) * 80, -128, 52, 40, 3);
+    block("column-saddle", "gun", end, 252, 24, {
+      inner: inset(end, 276, 2.5) + line(K.sideSeam(end, 259, P), "mid"),
+    });
+    disc("washer", "alloy", F, 276, 279, 14.5);
+    hex("anchor", "gun", F, 279, 286, 10, { inner: socket(F, 286, 9) });
+  }
+  block("rear-bridge", "iron", rear, 252, 24, {
+    inner: inset(rear, 276) + line(K.sideSeam(rear, 259, P)),
+  });
+  const beam = plan(0, -57, 84, 102, 0);
+  block("lower-flange", "alloy", beam, 252, 4);
+  block("web", "gun", plan(0, -57, 44, 102, 0), 256, 16, {
+    inner: repeat(
+      7,
+      (i) =>
+        `<rect transform="${K.sideMatrix([22, -16 - 13.6 * i], 264, P, "right")}" x="-4" y="-4" width="8" height="8" rx="3" fill="#070c14" stroke="#65768b" stroke-width=".5"/>`,
+    ),
+  });
+  block("upper-flange", "iron", beam, 272, 4, { inner: inset(beam, 276, 3) });
+  for (const x of [-33, 33])
+    for (const y of [-99, -57, -15]) bolt(Z(x, y), 276, 3.7);
+  const headBlock = plan(0, 17, 148, 46, 6);
+  block("nose", "iron", headBlock, 252, 24, {
+    inner: inset(headBlock, 276) + line(K.sideSeam(headBlock, 258, P), "mid"),
+  });
+  for (const x of [-63, -33, 33, 63])
+    bolt(G.frameAlong([x, 40, 267], front), 0, 3.65);
+  for (const x of [-52, 52]) {
+    const F = Z(x, 17);
+    disc("feed-plate", "alloy", F, 276, 281, 16, {
+      inner: ring(F, 281, 14.4, "mid"),
+    });
+    disc("feed-insulator", "ivory", F, 281, 288, 11, {
+      inner: seam(F, 284, 11),
+    });
+    disc("feed-ring", "copper", F, 288, 291, 12);
+    disc("feed-jacket", "rubber", F, 291, 298, 7.8, {
+      inner: seam(F, 295, 7.8),
+    });
+    disc("feed-keeper", "brass", F, 298, 301, 8.6);
+  }
+  const C = Z(0, 17);
+  disc("ram-flange", "gun", C, 276, 281, 21.8, {
+    inner: ports(C, 281, 19.2, 12, 1.55),
+  });
+  disc("cylinder", "alloy", C, 281, 305, 16.5, {
+    inner: ribs(C, 284, 303, 16.5, 29, "lo"),
+  });
+  disc("ram-seal", "rubber", C, 305, 308, 17.5);
+  disc("valve", "copper", C, 308, 314, 19.8, {
+    inner: seam(C, 311, 19.8) + ring(C, 314, 17),
+  });
+  bolts(C, 314, 15, 6, 2.1, { mat: "gun" });
+  hex("plug", "brass", C, 314, 320, 9, { inner: socket(C, 320, 7) });
+  for (const y of [-90, -43]) {
+    const a = port([-21, y, 276], [0, 0, 1], 2.1);
+    const b = port([21, y, 276], [0, 0, 1], 2.1);
+    route(
+      "bypass-" + y,
+      "copper",
+      [a, [-21, y, 310], [21, y, 310], b],
+      2.1,
+      12,
+    );
+  }
+}
+
+export function spindle(f) {
+  const { group, block, disc, slide, turn, bolt, hex } = f;
+  group("spindle");
+  const C = Z(0, 17);
+  const ride = "stroke";
+  const plate = plan(0, 17, 104, 36, 5);
+  block("end-plate", "gun", plate, 247, 5, {
+    inner: line(K.sideSeam(plate, 249, P), "mid"),
+  });
+  for (const x of [-38, 0, 38]) {
+    const F = Z(x, 17);
+    const r = x === 0 ? 15.5 : 9;
+    disc("cylinder-end", "alloy", F, 239, 247, r, { inner: seam(F, 243, r) });
+    disc("packing", "brass", F, 235, 239, r + 1.3);
+    disc("wiper", "rubber", F, 233, 235, r - 1);
+    slide("piston", "chrome", [x, 17, 233], 11, r - 3.25, ride);
+    disc("rod-anchor", "brass", F, 219, 222, r, { ride });
+    if (x) {
+      disc("rod-seat", "gun", F, 206, 210, 9, { ride });
+      hex("rod-cap", "brass", F, 201, 206, 6.5, { ride });
+    }
+  }
+  const crosshead = plan(0, 17, 101, 33, 6);
+  block("crosshead", "alloy", crosshead, 210, 9, {
+    ride,
+    inner: inset(crosshead, 219, 2),
+  });
+  for (const x of [-29, 29])
+    bolt(G.frameAlong([x, 33.5, 214.5], front), 0, 2.4, { ride, mat: "gun" });
+  disc("electrode-carrier", "gun", C, 205, 210, 16.5, { ride });
+  for (let z = 190; z < 205; z += 5) {
+    turn(
+      "bushing",
+      "ivory",
+      C,
+      [
+        [z, 8],
+        [z + 1, 8],
+        [z + 2, 13],
+        [z + 4, 13],
+        [z + 5, 8],
+      ],
+      { ride },
+    );
+  }
+  disc("chuck", "copper", C, 184, 190, 10, {
+    ride,
+    inner: ribs(C, 185, 189, 10, 26),
+  });
+  turn(
+    "nib",
+    "brass",
+    C,
+    [
+      [177, 3],
+      [181, 6],
+      [184, 6],
+    ],
+    { ride, tone: "hi" },
+  );
+  turn(
+    "tungsten",
+    "chrome",
+    C,
+    [
+      [172, 0.55],
+      [176, 2],
+      [177, 2],
+    ],
+    { ride, tone: "hi" },
+  );
+}
