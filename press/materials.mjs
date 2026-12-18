@@ -10,6 +10,7 @@ const materials = {
   copper: "4a251c 834029 ba603b dd8658 fbb285 b46442 ffce9c",
   cord: "0d131c 16202a 273341 3f5265 53677a 657487 9eacb8",
   glass: "050914 051424 102c42 174462 07172b 275072 8bc2da",
+  mica: "111416 1c2e32 30494c 52686a 869491 779295 aabcd2",
 };
 export function surfaces() {
   return Object.entries(materials)

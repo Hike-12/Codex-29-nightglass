@@ -1,4 +1,5 @@
 import { G, K } from "./kit.mjs";
+import {pressModel} from './model.mjs'
 import {
   P,
   Z,
@@ -15,6 +16,31 @@ import {
 } from "./solids.mjs";
 
 export const bankY = -24;
+function pack({block,shell},x,F) {
+  const y=bankY
+  const {cell:c}=pressModel()
+  const height=c.gaps*c.spacing+(c.gaps+1)*c.foil
+  const end=(81-height)/2
+  for(const z of [25,106-end]) block("end-insulator","ivory",plan(x,y,54,48,4),z,end)
+  const collector=c.width/2+c.offset+1.75
+  block('negative-bus','alloy',plan(x-collector,y,3.5,24,.6),25,height+end)
+  block('positive-bus','copper',plan(x+collector,y,3.5,24,.6),25+end,height+end)
+  for(let i=0;i<=c.gaps;i++) {
+    const z=25+end+i*(c.foil+c.spacing)
+    const tab=plan(x+(i%2?1:-1)*c.offset,y,c.width,c.depth,c.corner)
+    block('electrode',i%2?'copper':'alloy',tab,z,c.foil,{tone:'hi',bevel:0})
+    if(i<c.gaps) block('dielectric','mica',plan(x,y,54,48,3),z+c.foil,c.spacing,{bevel:.3,crease:'faint'})
+  }
+  for(const front of [false,true]) {
+    for (let i = 0; i < 3; i++) {
+      const z = 25 + 27 * i
+      const windings=repeat(11,j=>
+        seam(F,z+1.5+j*2,43,'faint')+seam(F,z+2+j*2,43,'hi'))
+      shell('grading-coil','copper',x,y,z,23,39,43,front,front?windings:'')
+      shell('mica-ring','gun',x,y,z+23,4,39,46,front,front?seam(F,z+25,46,'mid'):'')
+    }
+  }
+}
 export function capacitor(f, x) {
   const { group, block, disc, turn, hex, bolt, bolts } = f;
   group(x < 0 ? "west-cell" : "east-cell");
@@ -34,21 +60,7 @@ export function capacitor(f, x) {
   });
   disc("bottom-gasket", "gun", F, 17, 21, 45);
   disc("barrel-foot", "copper", F, 21, 25, 46);
-  // Equalising resistor tape winds around the capacitor can. Each winding lands at a crimp.
-  for (let i = 0; i < 3; i++) {
-    const z = 25 + 27 * i;
-    disc("grading-coil", "copper", F, z, z + 23, 43, {
-      inner: repeat(
-        11,
-        (j) =>
-          seam(F, z + 1.5 + j * 2, 43, "faint") +
-          seam(F, z + 2 + j * 2, 43, "hi"),
-      ),
-    });
-    disc("mica-ring", "gun", F, z + 23, z + 27, 46, {
-      inner: seam(F, z + 25, 46, "mid"),
-    });
-  }
+  pack(f,x,F)
   disc("neck", "brass", F, 106, 112, 44, { inner: ribs(F, 107, 111, 44, 84) });
   disc("pressure-plate", "alloy", F, 112, 118, 62, {
     inner: ring(F, 118, 60) + ring(F, 118, 49) + seam(F, 114, 62),

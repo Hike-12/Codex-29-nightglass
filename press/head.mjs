@@ -54,16 +54,16 @@ export function gantry(f) {
   block("upper-flange", "iron", beam, 272, 4, { inner: inset(beam, 276, 3) });
   for (const x of [-33, 33])
     for (const y of [-99, -57, -15]) bolt(Z(x, y), 276, 3.7);
-  const headBlock = plan(0, 17, 148, 46, 6);
+  const headBlock = plan(0, 17, 162, 46, 6);
   block("nose", "iron", headBlock, 252, 24, {
     inner: inset(headBlock, 276) + line(K.sideSeam(headBlock, 258, P), "mid"),
   });
   for (const x of [-63, -33, 33, 63])
     bolt(G.frameAlong([x, 40, 267], front), 0, 3.65);
-  for (const x of [-52, 52]) {
+  for (const x of [-62, 62]) {
     const F = Z(x, 17);
-    disc("feed-plate", "alloy", F, 276, 281, 16, {
-      inner: ring(F, 281, 14.4, "mid"),
+    disc("feed-plate", "alloy", F, 276, 281, 13.5, {
+      inner: ring(F, 281, 12.2, "mid"),
     });
     disc("feed-insulator", "ivory", F, 281, 288, 11, {
       inner: seam(F, 284, 11),
@@ -78,15 +78,28 @@ export function gantry(f) {
   disc("ram-flange", "gun", C, 276, 281, 21.8, {
     inner: ports(C, 281, 19.2, 12, 1.55),
   });
-  disc("cylinder", "alloy", C, 281, 305, 16.5, {
-    inner: ribs(C, 284, 303, 16.5, 29, "lo"),
+  disc("cylinder", "alloy", C, 281, 322, 17, {
+    inner: ribs(C, 284, 318, 17, 32, "lo")+seam(C,320,17,"hi"),
   });
-  disc("ram-seal", "rubber", C, 305, 308, 17.5);
-  disc("valve", "copper", C, 308, 314, 19.8, {
-    inner: seam(C, 311, 19.8) + ring(C, 314, 17),
+  for(let i=0;i<4;i++){
+    const z=322+i*6
+    disc("heat-sink","gun",C,z,z+3,20.5,{inner:seam(C,z+2,20.5,'mid')})
+    disc("liner","alloy",C,z+3,z+6,16.5)
+  }
+  disc("ram-seal", "rubber", C, 346, 349, 17.5);
+  disc("valve", "copper", C, 349, 355, 19.8, {
+    inner: seam(C, 352, 19.8) + ring(C, 355, 17),
   });
-  bolts(C, 314, 15, 6, 2.1, { mat: "gun" });
-  hex("plug", "brass", C, 314, 320, 9, { inner: socket(C, 320, 7) });
+  bolts(C, 355, 15, 6, 2.1, { mat: "gun" });
+  hex("plug", "brass", C, 355, 362, 9, { inner: socket(C, 362, 7) });
+  for (const x of [-38,38]){
+    const F=Z(x,17)
+    disc('socket','gun',F,276,282,10.2,{inner:seam(F,279,10.2)})
+    disc('guide-barrel','iron',F,282,341,8.5,{inner:ribs(F,285,338,8.5,14,'lo')})
+    disc('guide-bushing','brass',F,341,344,9.4)
+    disc('guide-cap','alloy',F,344,348,9.5,{inner:ring(F,348,7.8)})
+    hex('guide-vent','gun',F,348,352,5.5,{inner:socket(F,352,4.5)})
+  }
   for (const y of [-90, -43]) {
     const a = port([-21, y, 276], [0, 0, 1], 2.1);
     const b = port([21, y, 276], [0, 0, 1], 2.1);

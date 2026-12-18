@@ -13,10 +13,10 @@ export const P = K.fitProjection(
     [305, -155, 0],
     [305, 155, -45],
     [-305, -155, 0],
-    [-203, -24, 358],
-    [203, -24, 358],
+    [-158, -10, 391],
+    [158, -10, 391],
     [-69, -123, 295],
-    [0, 17, 328],
+    [0, 17, 369],
   ],
   W,
   H,
@@ -139,6 +139,21 @@ export function foundry({ cut = false } = {}) {
       o,
     );
   }
+  function shell(name,mat,x,y,z,h,inside,outside,near,inner='') {
+    // Two sectional casings split in the parting plane of this camera.
+    // The front face must never share an order key with the rear face.
+    const start=(P.azimuth - 90 + (near?0:180))*Math.PI/180
+    const arc=r=>Array.from({length:41},(_,i)=>{
+      const theta=start+Math.PI*i/40
+      return [x+r*Math.cos(theta),y+r*Math.sin(theta)]
+    })
+    const poly=arc(outside).concat(arc(inside).reverse())
+    const side=near?1:-1
+    record(name,mat,[x+side*outside*Math.cos(start+Math.PI/2),
+      y+side*outside*Math.sin(start+Math.PI/2),z+h/2],
+      ()=>paint(K.extrude(poly,z,h,P,{convex:false}),{inner}),
+      meta=>A.extruded(poly,z,h,meta),{cover:near})
+  }
   function turn(name, mat, F, profile, o = {}) {
     const { smooth = false } = o;
     record(
@@ -195,10 +210,10 @@ export function foundry({ cut = false } = {}) {
     );
   }
   function route(label, mat, knots, r, bend, { wrap, limp = false } = {}) {
-    const points = G.fillet(knots, bend, 12, { P, tube: r });
+    const points = bend ? G.fillet(knots, bend, 12, { P, tube: r }) : knots;
     const name = piece + "." + label;
     const rings = wrap
-      ? { pitch: wrap, twist: 0.35, fade: [0.1, 0.7], tone: "mid" }
+      ? { pitch: wrap, twist: .78, cross:true, fade: [0.12, 0.82], tone: "mid" }
       : null;
     R.route(name, points, r, { piece, limp });
     T.tubePieces(points, r, P, { maxLength: 24, spacing: 2.1, rings }).forEach(
@@ -239,5 +254,5 @@ export function foundry({ cut = false } = {}) {
     disc(name + "-lip", mat, F, 2.8 * r, 3.15 * r, 1.43 * r);
     return at(F, 3.15 * r);
   }
-  return { R, group, block, disc, turn, hex, bolt, bolts, slide, route, port };
+  return { R, group, block, disc, turn, hex, bolt, bolts, slide, route, port, shell };
 }

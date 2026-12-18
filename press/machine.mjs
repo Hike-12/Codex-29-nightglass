@@ -1,8 +1,19 @@
 import { foundry } from "./solids.mjs";
 import { bed, platen } from "./bed.mjs";
-import { capacitor, bankY } from "./banks.mjs";
+import { capacitor } from "./banks.mjs";
 import { gantry, spindle } from "./head.mjs";
 import { relay } from "./relays.mjs";
+
+function lead(a,b) {
+  // Cubic cable arch with straight axial entries at both strain reliefs.
+  const u=[a[0],a[1],a[2]+7], v=[b[0],b[1],b[2]+7]
+  const bend=Array.from({length:81},(_,i)=>{
+    const t=i/80,r=1-t,q=t*t*(3-2*t)
+    return [u[0]+(v[0]-u[0])*q,u[1]+(v[1]-u[1])*q,
+      r*r*r*u[2]+3*r*r*t*421+3*r*t*t*419+t*t*t*v[2]]
+  })
+  return [a,...bend,b]
+}
 
 export function machine(cut = false) {
   const f = foundry({ cut });
@@ -17,10 +28,10 @@ export function machine(cut = false) {
     f.route(
       "high-lead",
       "cord",
-      [terminal, [s * 207, bankY, 354], [s * 52, 17, 354], [s * 52, 17, 301]],
+      lead(terminal,[s*62,17,301]),
       5.7,
-      62,
-      { wrap: 3.1, limp: true },
+      0,
+      { wrap: 3.4, limp: true },
     );
     for (const [i, z] of [51, 28].entries()) {
       const y = 77 + 34 * i;

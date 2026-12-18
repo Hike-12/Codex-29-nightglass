@@ -1,6 +1,12 @@
 // Serialized verbatim into the exhibit. All times here are seconds on the replay clock.
 export function pressModel() {
-  const C = 4e-9,
+  // Two parallel packs of 17 staggered plates. Only the facing area counts.
+  // Dimensions are millimetres. The spacer thickness sets the nominal 2 nF.
+  const cell = { gaps: 16, foil: .75, width: 50, depth: 46, corner: 2, offset: 2.5, permittivity: 25 }
+  const eps = 8.8541878128e-12 * cell.permittivity
+  const area = ((cell.width-2*cell.offset)*cell.depth - (4-Math.PI)*cell.corner**2)*1e-6
+  cell.spacing = eps*cell.gaps*area/2e-9*1e3
+  const C = 2*eps*cell.gaps*area/(cell.spacing*1e-3),
     chargeRC = 90e6 * C,
     load = 12_500,
     pulseRC = load * C;
@@ -68,5 +74,5 @@ export function pressModel() {
       phase: phase(t),
     };
   }
-  return { at, rest, travel, bridgeTravel, end, strike, open, held };
+  return { at, rest, travel, bridgeTravel, end, strike, open, held, cell, C };
 }

@@ -25,6 +25,12 @@ World units are millimetres. The base spans roughly 610 × 310 mm in x and y wit
 
 The paired switches occupy opposite ends of the near rail. The high leads loop above the banks into the crosshead. Lower service lines route outside the travel envelope. Bodies end at their fittings. The recorded shapes come directly from the plans, axial profiles and centerlines used to draw them.
 
+### Section through the working parts
+
+Each bank has 17 staggered metal electrodes and 16 gaps with a nominal relative permittivity of 25. The projected overlap of each pair of rounded foils is 45 × 46 − (4 − π) × 2² mm². Solve d = 16 ε₀ εᵣ A / 2 nF for the spacer thickness. The animation computes the total capacitance from the same area and thickness. Edge fields and stray capacitance are neglected. The stagger allows the two bus bars to land on alternate plates. The can splits on an axial plane so the inner stack stays in place.
+
+The cylinder axis is (0, 17). The center piston travels from z = 340 down to 239 at the 50 kV setting. Its 118 mm rod runs from the crosshead to the underside of the piston, through the packing and between the two halves of the beam. The bore has 0.35 mm radial clearance to the piston ring. Four tie rods clamp the upper cylinder between flanges. The section removes the near halves of the barrel, leaving the moving piston and the far wall intact. The side stabilizers slide into separate guide barrels.
+
 ## Operation and checks
 
 The initial view holds an exposure. Set a combined firing potential, fire, pause, resume or scrub the shot, and toggle the cutaway at any point. Zoom and pan expose the workmanship at full resolution. Inspect the plate face-on after a pulse. Keyboard and touch provide equivalent controls. With reduced motion, firing advances directly to a still exposure and the scrubber can select every phase. No ambient strobe or continuous camera motion.
