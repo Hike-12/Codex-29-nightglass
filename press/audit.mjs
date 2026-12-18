@@ -71,7 +71,21 @@ function order({ items, overlaps }, draft) {
 
 export function solve(R, { audit, draft }) {
   const frames = poses();
-  const states = draft ? [0, 0.5, 1] : [0, 1, ...frames];
+  const onset = frames.filter(
+    ({ shares }, i) =>
+      i % 4 === 0 || (shares.relay === 1 && shares.stroke > 0.6),
+  );
+  const states = draft ? [0, 0.5, 1] : [0, 1, ...onset];
+  console.log(
+    R.solids.length,
+    "solids /",
+    R.tubes.length,
+    "routes /",
+    states.length,
+    "depth poses /",
+    frames.length,
+    "motion frames",
+  );
   console.time("depth");
   const solved = A.settle(R, P, draft ? { states, step: 1 } : { states });
   console.timeEnd("depth");

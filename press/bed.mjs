@@ -70,7 +70,8 @@ export function bed({ group, block, disc, bolt }) {
     }
     const p = plan(x + Math.sign(x) * 12, -45, 9, 128, 4);
     block("guard-rail", "gun", p, 0, 3.6, { inner: inset(p, 3.6, 2, "lo") });
-    for (const y of [-100, -45, 10]) bolt(Z(x + Math.sign(x) * 12, y), 3.6, 2.4);
+    for (const y of [-100, -45, 10])
+      bolt(Z(x + Math.sign(x) * 12, y), 3.6, 2.4);
   }
   for (const x of [-111, 111]) {
     const p = plan(x, 137, 62, 12, 3);

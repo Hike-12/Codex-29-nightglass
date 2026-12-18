@@ -30,7 +30,7 @@ export function pressModel() {
               ? "Retracting"
               : "Complete";
   function at(time, supply) {
-    const t = limit(time / end) * end;
+    const t = Math.max(0, Math.min(end, time));
     const target = Math.max(50, Math.min(120, supply));
     const gate = ramp(1.2, 2.38, t) - ramp(open + 0.2, end, t);
     const stroke = ((rest - 0.5 * target) * gate) / travel;
@@ -45,7 +45,8 @@ export function pressModel() {
     const current = t < strike || t >= open ? 0 : v / load;
     const exposure = 1 - decay * decay;
     const gap = rest - stroke * travel;
-    const radius = (54 + (55 * (target - 50)) / 70) * Math.pow(exposure, 0.31);
+    const reach = 54 + (55 * (target - 50)) / 70;
+    const radius = reach * Math.pow(exposure, 0.31);
     return {
       t,
       target,
@@ -59,6 +60,7 @@ export function pressModel() {
       elapsed,
       exposure,
       radius,
+      reach,
       arc:
         Math.sqrt(current / (120000 / load)) *
         ramp(0, 0.000003, elapsed) *

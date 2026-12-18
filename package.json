@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:press": "node press/build.mjs",
+    "audit:press": "node press/build.mjs --audit",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write src tests index.html DESIGN.md playwright.config.ts eslint.config.js",
+    "format": "prettier --write src tests index.html DESIGN.md playwright.config.ts eslint.config.js press",
     "knip": "knip",
     "test:e2e": "playwright test"
   },
