@@ -106,8 +106,10 @@ export function gantry(f) {
   for (const x of [-15, 15])
     for (const y of [2, 32]) {
       const A = Z(x, y);
-      disc("cylinder-stud", "brass", A, 284, 349, 1.42);
-      bolt(A, 355, 2.4, { mat: "gun" });
+      // Remove the two near studs with the half-flange that seats them.
+      const cover = y > 17;
+      disc("cylinder-stud", "brass", A, 284, 349, 1.42, { cover });
+      bolt(A, 355, 2.4, { mat: "gun", cover });
     }
   hex("plug", "brass", C, 355, 362, 9, { inner: socket(C, 362, 7) });
   for (const x of [-38, 38]) {

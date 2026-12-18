@@ -2,7 +2,6 @@ export function microscope({ w, h }, redraw) {
   const find = (id) => document.getElementById(id);
   const stage = find("stage"),
     world = find("world");
-  const small = matchMedia("(max-width:880px),(max-aspect-ratio:9/10)");
   const clamp = (x, l, r) => Math.min(r, Math.max(l, x));
   const pointers = new Map();
   let scale = 1,
@@ -30,14 +29,16 @@ export function microscope({ w, h }, redraw) {
   function resize() {
     const sw = stage.clientWidth,
       sh = stage.clientHeight;
-    const phone = small.matches;
-    const reserved = phone ? 145 : 0;
-    const head = phone ? 80 : 0;
+    const style = getComputedStyle(stage);
+    const metric = (key) =>
+      parseFloat(style.getPropertyValue("--stage-" + key));
+    const reserved = metric("foot");
+    const head = metric("head");
     baseWidth = Math.min(
-      sw * (phone ? 0.998 : 0.796),
+      sw * metric("share"),
       ((sh - reserved - head) * w) / h,
     );
-    originX = sw * (phone ? 0.5 : 0.532);
+    originX = sw * metric("center");
     originY = head + (sh - reserved - head) / 2;
     world.style.width = baseWidth * scale + "px";
     world.style.setProperty(

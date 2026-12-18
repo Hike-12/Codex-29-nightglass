@@ -27,7 +27,7 @@ function dial(x, k) {
     <circle r="19.6" fill="none" stroke="#3c3733" stroke-width=".42"/>
     <path d="${repeat(49, (i) => `M${p(i, 19.6)}L${p(i, i % 8 ? 17.85 : 15.8)}`)}" stroke="#312b24" fill="none" stroke-width=".65"/>
     <path d="${repeat(7, (i) => `M${p(i * 8, 19.6)}L${p(i * 8, 15.4)}`)}" stroke="#312b24" stroke-width="1.15"/>
-    ${repeat(4, (i) => `<text transform="translate(${p(i * 16, 12.75)})" y="1.5" text-anchor="middle" font-size="4.4" font-weight="650" fill="#30281f">${i * (k === "voltage" ? 40 : 10)}</text>`)}
+    ${repeat(4, (i) => `<text transform="translate(${p(i * 16, i === 0 || i === 3 ? 10.75 : 12)})" y="1.5" text-anchor="middle" font-size="4.4" font-weight="650" fill="#30281f">${i * (k === "voltage" ? 40 : 10)}</text>`)}
     <text y="12" text-anchor="middle" font-size="6" font-weight="650" fill="#342b23">${k === "voltage" ? "kV" : "J"}</text>
     <path data-needle="${k}" d="M-1.18 4 L-.44 -15.6 L0 -18.7 L.44 -15.6 L1.18 4 Z" fill="#af331b"/>
     <circle r="2.85" fill="#20252d"/><circle r="1.5" fill="#a8875e"/><circle r=".62" fill="#ffe6bf"/>
