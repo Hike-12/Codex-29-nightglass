@@ -187,6 +187,12 @@ nav:has(#full:not([hidden])) #guide:after {
 #world canvas {
   mix-blend-mode: screen;
 }
+#world .moving {
+  will-change: transform;
+}
+.workspace {contain:layout paint}
+.controls {contain:layout paint}
+#telemetry,#scope {contain:layout}
 .shutter {
   transition: opacity 0.2s ease-out;
 }
@@ -826,6 +832,42 @@ strong {
   .transport {
     gap: 0;
   }
+}
+#scope {
+  position:absolute;
+  right:var(--edge);
+  top:clamp(24px,4.5vh,64px);
+  width:clamp(150px,13vw,220px);
+  color:var(--accent);
+  z-index:2;
+  transition:opacity .16s ease;
+}
+#scope label {display:block;cursor:ew-resize}
+#scope output {display:flex;justify-content:space-between;font:13px/1.25 var(--mono)}
+#micros {color:var(--muted)}
+.trace {position:relative;margin:14px 0 10px;height:clamp(52px,4.2vw,72px)}
+.trace svg {display:block;overflow:visible;width:100%;height:100%}
+.trace input {
+  position:absolute;top:-6px;left:-7px;width:calc(100% + 14px);height:calc(100% + 12px);
+  opacity:0
+}
+#scope:has(:focus-visible){outline:2px solid var(--accent);outline-offset:8px}
+#stage[data-zoom]~#scope{opacity:0;pointer-events:none}
+@media(max-width:880px),(max-aspect-ratio:9/10){
+  #scope{top:24px;width:clamp(108px,28vw,145px)}
+  .trace{height:38px;margin:9px 0 6px}
+  #scope output {font-size:11px}
+}
+@media(max-width:510px){
+  #scope{top:20px}
+  .trace{height:32px;margin:7px 0 5px}
+  #scope .micro {font-size:9px}
+}
+@media(max-width:355px) {
+  h1{font-size:25px}
+  .index,.index span{gap:6px}
+  .index span:after{width:12px}
+  #scope{width:92px}
 }
 @media (prefers-reduced-motion: reduce) {
   *,

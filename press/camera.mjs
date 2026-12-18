@@ -55,6 +55,7 @@ export function microscope({ w, h }, redraw) {
     find("out").disabled = scale === 1;
     find("in").disabled = scale === 5;
     stage.toggleAttribute("data-zoom", scale > 1);
+    find("scope").inert = scale > 1;
     find("zoom").textContent = Math.round(scale * 100) + "%";
     find("fit").setAttribute(
       "aria-label",

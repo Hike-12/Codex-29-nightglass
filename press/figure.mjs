@@ -10,27 +10,26 @@ export function grow(seed) {
   const root = { x: 0, y: 0, size: 1 };
   const nodes = [root],
     sites = [];
-  const step = 2,
-    capture = 12;
+  const step = 1.47,
+    capture = 10.8;
   function attach(parent, x, y, a) {
     nodes.push({ parent, x, y, a, size: 1, dx: 0, dy: 0, hits: 0 });
   }
-  const arms = 12 + Math.floor(3 * random());
+  const arms = 7 + Math.floor(3 * random());
   for (let i = 0; i < arms; i++) {
     const a = (TAU * (i + random() * 0.65)) / arms;
     attach(root, step * Math.cos(a), step * Math.sin(a), a);
   }
-  for (let i = 0; i < 2650; i++) {
+  for (let i = 0; i < 3560; i++) {
     const a = TAU * random();
-    const r =
-      Math.sqrt(random()) *
-      (91 + 7 * Math.sin(a * 7 + seed) + 2 * Math.cos(a * 3));
+    const lobe = Math.sin(a*5+seed) + .8*Math.sin(a*13+.25*seed) + .45*Math.cos(24*a-seed)
+    const r = Math.sqrt(random()) * Math.min(99.5,83+11*lobe);
     sites.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
   }
   const grid = Array.from({ length: 22 * 22 }, () => []);
   const bucket = (v) => Math.floor(v / capture) + 11;
   let begin = 1;
-  for (let pass = 0; pass < 95; pass++) {
+  for (let pass = 0; pass < 114; pass++) {
     const end = nodes.length;
     for (let i = begin; i < end; i++) {
       const p = nodes[i];
@@ -53,7 +52,7 @@ export function grow(seed) {
           }
         }
       if (!owner) continue;
-      if (dist < 3.35 * 3.35) {
+      if (dist < 2.47 * 2.47) {
         sites[i] = sites[sites.length - 1];
         sites.pop();
         continue;
@@ -67,12 +66,12 @@ export function grow(seed) {
       const n = nodes[i];
       if (!n.hits) continue;
       // Directional memory favours long stems. Daughter twigs are free to turn.
-      const inertia = n.branched ? 0.13 : 0.52;
+      const inertia = n.branched ? 0.16 : 0.4;
       const phi = Math.atan2(
         n.dy / n.hits + inertia * Math.sin(n.a),
         n.dx / n.hits + inertia * Math.cos(n.a),
       );
-      const a = phi + (random() - 0.5) * 0.82;
+      const a = phi + (random() - 0.5) * 1.23;
       const x = n.x + step * Math.cos(a),
         y = n.y + step * Math.sin(a);
       if (x * x + y * y < 10000) attach(n, x, y, a);
@@ -82,21 +81,21 @@ export function grow(seed) {
     if (nodes.length === end) break;
     begin = end;
   }
-  const widths = [0.34, 0.56, 0.8, 1.1, 1.54, 2.1];
+  const widths = [.22,.38,.6,.93,1.27,1.73];
   const paths = widths.map(() => []);
   const coord = (v) => (Math.round(v * 100) / 100).toString();
   for (let i = nodes.length - 1; i > 0; i--) {
     const node = nodes[i];
     const { x, y, size, parent } = node;
-    const kink = (random() - 0.5) * 0.51;
+    const kink = (random() - 0.5) * 0.68;
     const mx = (x + parent.x) / 2 + (y - parent.y) * kink;
     const my = (y + parent.y) / 2 - (x - parent.x) * kink;
     const bucket =
-      size > 160
+      size > 235
         ? 5
-        : size > 72
+        : size > 92
           ? 4
-          : size > 26
+          : size > 36
             ? 3
             : size > 8
               ? 2

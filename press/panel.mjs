@@ -33,6 +33,23 @@ export function panel(items, box) {
   const split = items.findIndex((i) => i.marker === "glass") + 1;
   if (!split) throw new Error("Missing glass");
   const segments = items.map((i) => i.svg);
+  // Keep large immobile runs on cached layers. The original painter order
+  // is unchanged even where the nose casting hides the active piston.
+  const front=[]
+  let band=[],isLive=false
+  function flush() {
+    if(band.length) front.push(plane(band.join(''),isLive?'moving':'fixed'))
+    band=[]
+  }
+  for(const item of items.slice(split)) {
+    const live=item.move.some(v=>v!==0)||item.name.endsWith('.lens')
+    if(live!==isLive) {
+      flush()
+      isLive=live
+    }
+    band.push(item.svg)
+  }
+  flush()
   const plate = K.topMatrix([0, 17], 46, P);
   const shadow = `<defs>
     <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
@@ -69,7 +86,7 @@ export function panel(items, box) {
         <div id="world" role="img" aria-label="Two porcelain capacitor stacks and braided high-voltage leads flank a telescoping electrode over a glass recording plate.">
           ${plane(shadow + segments.slice(0, split).join("") + fallback, "back")}
           <canvas id="gl" aria-hidden="true" style="left:${(box.x / W) * 100}%;top:${(box.y / H) * 100}%;width:${(box.w / W) * 100}%;height:${(box.h / H) * 100}%"></canvas>
-          ${plane(segments.slice(split).join(""), "front")}
+          ${front.join("")}
         </div>
       </div>
       <dl id="telemetry" data-readout>
@@ -77,6 +94,25 @@ export function panel(items, box) {
         <div><dt>Stored energy</dt><dd><span id="joules"></span> <small>J</small></dd></div>
         <div><dt>Tip gap</dt><dd><span id="distance"></span> <small>mm</small></dd></div>
       </dl>
+      <div id="scope">
+        <label for="pulse" class="micro">Pulse current</label>
+        <div class="trace">
+          <svg viewBox="0 0 182 60" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <pattern id="axis" patternUnits="userSpaceOnUse" width="26" height="15">
+                <path d="M26 0H0V15" fill="none" stroke="#394653" stroke-width=".85"/>
+              </pattern>
+              <clipPath id="sample"><rect id="visited" y="-1" height="62" width="0"/></clipPath>
+            </defs>
+            <rect width="182" height="60" fill="url(#axis)" stroke="#394653" stroke-width=".7"/>
+            <path id="curve" fill="none" stroke="#546574" stroke-width="1.35"/>
+            <path id="recorded" clip-path="url(#sample)" fill="none" stroke="currentColor" stroke-width="1.65"/>
+            <g id="probe"><path d="M0 0V60" stroke="currentColor" stroke-width="1" opacity=".6"/><circle id="bead" r="3.4" fill="currentColor"/></g>
+          </svg>
+          <input type="range" id="pulse" min="0" max="350" step="1" title="Scrub the discharge in microseconds" aria-label="Discharge time in microseconds"/>
+        </div>
+        <output for="pulse"><span id="amperes"></span><span id="micros"></span></output>
+      </div>
       <div class="views">
         <button id="cut" aria-pressed="false" type="button">${icon("layers")}Cutaway<span class="switch"></span></button>
         <button id="print" type="button">${icon("plate")}View print</button>
@@ -112,9 +148,9 @@ export function panel(items, box) {
       <h2 id="guide-title">Lightning Press</h2>
       <p>An imagined printing press that draws with electricity. A positive discharge spreads across a phosphor-coated glass plate, leaving a branching trace called a <em>Lichtenberg figure</em>.</p>
       <ol>
-        <li><strong>Charge</strong><p>Set 50–120 kV. Two 2 nF banks charge in parallel through 90 MΩ. The needles show bank voltage and energy stored, ½ CV².</p></li>
+        <li><strong>Charge</strong><p>Set 50–120 kV. Two shoes lock the rim while two 2 nF banks charge in parallel through 90 MΩ. The needles show voltage and stored energy, ½ CV².</p></li>
         <li><strong>Lower</strong><p>The ram sets the tip to 0.5 mm per kilovolt. Open the cutaway to watch both copper bridges close.</p></li>
-        <li><strong>Discharge</strong><p>The 12.5 kΩ equivalent load drains the bank. The replay stretches 350 µs to 3.5 seconds. Each pulse grows a new branching print.</p></li>
+        <li><strong>Discharge</strong><p>The 12.5 kΩ equivalent load drains the bank. The replay stretches 350 µs to 3.5 seconds. Drag across the current trace for fine control. Each division spans 50 µs and 2.5 A.</p></li>
         <li><strong>Retract</strong><p>The contacts part, the electrode lifts and the phosphor holds the image. Open the print to inspect or save it.</p></li>
       </ol>
       <p class="fine">The circuit uses ideal RC curves. The gap and the branching pattern are illustrative. Adjusting the voltage replays the same pattern at a new setting.</p>

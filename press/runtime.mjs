@@ -12,6 +12,8 @@ export function mount(config, layerMaker) {
     group,
     hold: group.querySelector("[data-hold]"),
     name: group.dataset.drive,
+    vector: group.dataset.vector.split(',').map(Number),
+    fraction: -1,
   }));
   const [supply, timeline, play, cut, full, help, photo] = [
     "supply",
@@ -24,6 +26,29 @@ export function mount(config, layerMaker) {
   ].map(byID);
   const voltage = document.querySelector("[data-needle=voltage]");
   const energy = document.querySelector("[data-needle=energy]");
+  const pulse=byID("pulse")
+  const pulseTime=us=>model.strike+(model.open-model.strike)*us/350
+  function trace(s) {
+    if(pulse.dataset.kv!==String(s.target)){
+      const d=Array.from({length:183},(_,x)=>{
+        const amp=model.at(pulseTime(350*x/182),s.target).current
+        return (x?'L':'M')+x+' '+(60-amp*6).toFixed(3)
+      }).join('')
+      attr(byID('curve'),'d',d)
+      attr(byID('recorded'),'d',d)
+      pulse.dataset.kv=s.target
+    }
+    const micro=s.elapsed*1e6
+    const x=micro*182/350
+    attr(byID("visited"),"width",x)
+    attr(byID("probe"),"transform",`translate(${x} 0)`)
+    attr(byID("probe"),"opacity",s.t>=model.strike?1:0)
+    attr(byID("bead"),"cy",60-s.current*6)
+    value("amperes",s.current.toFixed(2)+' A')
+    value("micros",Math.round(micro)+' µs')
+    pulse.value=micro
+    attr(pulse,"aria-valuetext",Math.round(micro)+' microseconds, '+s.current.toFixed(2)+' amperes')
+  }
   let t = model.held,
     live = false,
     visible = true,
@@ -50,15 +75,15 @@ export function mount(config, layerMaker) {
   }
   function render() {
     const s = (state = model.at(t, Number(supply.value)));
-    for (const { group, name, hold } of rods) {
-      const dy =
-        s[name] *
-        (name === "stroke" ? model.travel : model.bridgeTravel) *
-        config.rise;
-      if (group.dataset.dy === dy.toFixed(3)) continue;
-      group.dataset.dy = dy.toFixed(3);
-      attr(group, "transform", `translate(0 ${dy})`);
-      if (hold) attr(hold, "transform", `translate(0 ${-dy})`);
+    trace(s)
+    for (const rod of rods) {
+      const {group,name,hold,vector} = rod
+      const fraction=s[name]
+      if (rod.fraction===fraction) continue
+      rod.fraction=fraction
+      const dx=vector[0]*fraction,dy=vector[1]*fraction
+      attr(group, "transform", `translate(${dx} ${dy})`);
+      if (hold) attr(hold, "transform", `translate(${-dx} ${-dy})`);
     }
     attr(voltage, "transform", `rotate(${-108 + (216 * s.v) / 120000})`);
     attr(energy, "transform", `rotate(${-108 + (216 * s.energy) / 30})`);
@@ -179,6 +204,12 @@ export function mount(config, layerMaker) {
     attr(cut, "aria-pressed", open);
   };
   supply.oninput = render;
+  pulse.oninput=()=>{
+    stop()
+    t=pulseTime(Number(pulse.value))
+    render()
+  }
+  pulse.onpointerdown=()=>{stop();render()}
   timeline.max = model.end;
   timeline.oninput = () => {
     stop();
