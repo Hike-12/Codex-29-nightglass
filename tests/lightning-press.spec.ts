@@ -212,6 +212,51 @@ test("moving the crosshead scrubs the same stroke and return as playback", async
   await expect(page.locator("#phase")).toHaveText("Complete");
 });
 
+test("the same exposure survives a lost and restored WebGL context", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await set(page, "supply", 120);
+  await set(page, "pulse", 35);
+  await page.locator("#print").click();
+  const pattern = await page
+    .locator("#print-pattern path")
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
+  await page.locator("#closePrint").click();
+  await page.locator("#gl").evaluate((canvas: HTMLCanvasElement) => {
+    const gl = canvas.getContext("webgl")!;
+    const extension = gl.getExtension("WEBGL_lose_context")!;
+    canvas.addEventListener(
+      "webglcontextlost",
+      () => {
+        canvas.addEventListener(
+          "restore-test-context",
+          () => extension.restoreContext(),
+          { once: true },
+        );
+      },
+      { once: true },
+    );
+    extension.loseContext();
+  });
+  await expect(page.locator("#staticLight")).toBeVisible();
+  expect(
+    await page
+      .locator("#crystal path")
+      .evaluateAll((paths) => paths.map((path) => path.getAttribute("d"))),
+  ).toEqual(pattern);
+  await page.locator("#gl").dispatchEvent("restore-test-context");
+  await expect(page.locator("#staticLight")).toHaveCSS("display", "none");
+  await expect(page.locator("#micros")).toHaveText("35 µs");
+  await expect(page.locator("#volts")).toHaveText(
+    (model.at(2.75, 120).v / 1000).toFixed(1),
+  );
+  await page.locator("#time").press("End");
+  await expect(page.locator("#phase")).toHaveText("Complete");
+  await page.locator("#time").press("Home");
+  await expect(page.locator("#phase")).toHaveText("Ready");
+});
+
 test("phone layout, still phases, new patterns, and a complete SVG fallback", async ({
   page,
 }) => {
