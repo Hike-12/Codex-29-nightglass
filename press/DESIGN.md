@@ -1,0 +1,36 @@
+# The Lightning Press
+
+This is the second Nightglass exhibit, an invented electrostatic printing machine. A pneumatic crosshead lowers a positive stylus, paired switches connect a capacitor bank, and a surface discharge draws a Lichtenberg figure on a phosphor-backed glass plate. A cutaway exposes the switches and their moving contacts during the shot. The resulting print can be inspected face-on.
+
+## Physical model and time
+
+Two 2 nF capacitors in parallel share one potential. A 90 MΩ charging path gives a 0.36 s time constant. Voltage during charge is V = Vset (1 − exp(−t/RC)). Disconnect the charger at 2.4 s. At the closing instant the bank holds ½ CV² joules. The switch connects a simplified 12.5 kΩ equivalent load with a 50 µs time constant. The voltage is then V₀ exp(−t/RC), current is V/R and the released energy is the difference between the initial and remaining ½ CV². The live readouts and analog pointers use this same state.
+
+The replay expands one microsecond of discharge into ten milliseconds. Seven time constants pass before the switch opens and the stylus returns. The short remaining tail drains through a bleed path. The controller sets an illustrative point gap in millimetres equal to half the numerical supply setting in kilovolts. A minimum-jerk trajectory limits end shock. This gap law and the image radius are exhibit calibrations. Surface branching is a seeded growth model, with its reach scaled by the pulse potential and its exposure by the released energy. Phosphor persistence makes the trace legible. A stopped image holds one instant in that model.
+
+## Parts and coordinate plan
+
+World units are millimetres. The base spans roughly 610 × 310 mm in x and y with the deck at z = 0. Positive y faces the controls, z points up. A single orthographic camera sees the long front, upper surfaces and right end. Both SVG planes and the discharge shader use its projection.
+
+| Assembly | Parts and mounts |
+| --- | --- |
+| Bed | Six isolator soles, inset shoes, collars, steel pan, reveal, gasket, cast deck, recessed grooves, corner hold-downs and socket heads, perimeter rails, side vent slots and apron plates |
+| Recording bed | Ground shoe, stepped bronze return, insulating shoulder, coolant band, bolted annular support, retaining screws, backing electrode, glass wafer and phosphor layer centered at x = 0, y = 17. The surface at z = 46 is the reference for the gap. |
+| Capacitor stacks | A bank at either end of the bed. Each has a mounting casting, levelling pads, steel bottom flange, insulated pressure vessel, plated bands, ceramic sheds, collector, cap, terminals, hold-down rods, nuts, seats, and a top lead coupling. |
+| Frame | Two column pedestals and risers behind the plate, stepped collars, full-height ground posts, rear bridge, anchor fasteners, forward cantilever, parallel reinforcing flanges, underside guide and cylinder mounting plate |
+| Print head | Cylinder, ribbed valve cap, end plate, packing gland, sealed telescoping rod, two sliding stabilizers, moving crosshead, electrode carrier, insulated nose, chuck, copper stylus and replaceable tungsten point. All three rod axes terminate at both faces. |
+| Pulse switches | Two front relay chambers, each with an apron, side walls, back plate, fixed contacts, spring-return drive, plunger, insulated moving contact bridge, paired shoes, guides, lid, removable inspection shutters, trim, vents and recessed fasteners. Cutaway removes only the front skins and lids. |
+| Measurement | Recessed moving-coil instruments on the controls, graduated faces, lenses, bezels, bearings, center jewels and pointers for live quantities |
+| Services | Individually terminated curved high-voltage leads, strain-relief ferrules, pressure tubing, service connections and return pipes. Use the actual ends of the ports for the route vertices. |
+
+The paired switches occupy opposite ends of the near rail. The high leads loop above the banks into the crosshead. Lower service lines route outside the travel envelope. Bodies end at their fittings. The recorded shapes come directly from the plans, axial profiles and centerlines used to draw them.
+
+## Operation and checks
+
+The initial view holds an exposure. Set a combined firing potential, fire, pause, resume or scrub the shot, and toggle the cutaway at any point. Zoom and pan expose the workmanship at full resolution. Inspect the plate face-on after a pulse. Keyboard and touch provide equivalent controls. With reduced motion, firing advances directly to a still exposure and the scrubber can select every phase. No ambient strobe or continuous camera motion.
+
+The self-contained HTML is generated with the MIT-licensed Anatomy kit at revision `1482e8469b0a9e0d8cc18ea2740a01423d29ae80`. Point `ANATOMY_DIR` at that checkout and run `node press/build.mjs --audit`. The build solves painter order from the real surfaces, samples actuator travel, checks the covered and exposed configurations and verifies physical supports. The same file runs from disk and on the web.
+
+- [American Physical Society on positive surface figures](https://www.aps.org/apsnews/2012/11/november-1777-discovery-lichtenberg-figures)
+- [OpenStax on RC charge and discharge](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)
+- [Anatomy geometry and verification toolkit](https://github.com/wheresryan22/anatomy)
