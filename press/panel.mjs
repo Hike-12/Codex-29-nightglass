@@ -150,7 +150,7 @@ export function panel(items, box) {
       <p>An imagined printing press that draws with electricity. A positive discharge spreads across a phosphor-coated glass plate, leaving a branching trace called a <em>Lichtenberg figure</em>.</p>
       <ol>
         <li><strong>Charge</strong><p>Set 50–120 kV. Two shoes lock the rim while two 2 nF banks charge in parallel through 90 MΩ. The needles show voltage and stored energy, ½ CV².</p></li>
-        <li><strong>Lower</strong><p>The ram sets the tip to 0.5 mm per kilovolt. Open the cutaway to watch both copper bridges close.</p></li>
+        <li><strong>Lower</strong><p>Drag the silver crosshead to move the tip by hand. It stops at 0.5 mm per kilovolt. Open the cutaway to watch both copper bridges close.</p></li>
         <li><strong>Discharge</strong><p>The 12.5 kΩ equivalent load drains the bank. The replay stretches 350 µs to 3.5 seconds. Drag across the current trace for fine control. Each division spans 50 µs and 2.5 A.</p></li>
         <li><strong>Retract</strong><p>The contacts part, the electrode lifts and the phosphor holds the image. Open the print to inspect or save it.</p></li>
       </ol>

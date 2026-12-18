@@ -40,6 +40,13 @@ test("stack capacitance, actuator travel, charge and pulse conservation", () => 
     expect(done.gap).toBe(126);
     expect(done.current).toBe(0);
     expect(done.relay).toBe(0);
+    for (let gap = setting / 2; gap <= model.rest; gap += 0.5) {
+      for (const up of [false, true]) {
+        const time = model.timeAtGap(gap, setting, up);
+        expect(model.at(time, setting).gap).toBeCloseTo(gap, 4);
+        expect(time > model.strike).toBe(up);
+      }
+    }
     for (let us = 0; us <= 350; us += 5) {
       const q = model.at(model.strike + us * 0.01, setting);
       expect(q.energy + q.delivered).toBeCloseTo(energy, 8);
@@ -166,6 +173,45 @@ test("fire, pause, run through return, magnify and download the exposed print", 
   await expect(page.locator("#print")).toBeDisabled();
 });
 
+test("moving the crosshead scrubs the same stroke and return as playback", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.getByRole("button", { name: "Cutaway" }).click();
+  const grip = page.locator("#grip");
+  async function dragHead(distance: number) {
+    const box = (await grip.boundingBox())!;
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + distance, { steps: 8 });
+    await page.mouse.up();
+    return Number(await page.locator("#time").inputValue());
+  }
+  await set(page, "time", 0);
+  const time = await dragHead(30);
+  expect(time).toBeGreaterThan(1.2);
+  expect(time).toBeLessThan(model.strike);
+  const expected = model.at(time, 96);
+  expect(
+    Math.abs(
+      Number(await page.locator("#distance").textContent()) - expected.gap,
+    ),
+  ).toBeLessThan(0.15);
+  await expect(page.locator("#volts")).toHaveText(
+    (expected.v / 1000).toFixed(1),
+  );
+  await dragHead(170);
+  await expect(page.locator("#distance")).toHaveText("48.0");
+  await expect(page.locator("#print")).toBeDisabled();
+  await set(page, "time", model.held);
+  expect(await dragHead(-30)).toBeGreaterThan(model.open);
+  await expect(page.locator("#print")).toBeEnabled();
+  await dragHead(-130);
+  await expect(page.locator("#phase")).toHaveText("Complete");
+});
+
 test("phone layout, still phases, new patterns, and a complete SVG fallback", async ({
   page,
 }) => {
@@ -198,7 +244,11 @@ test("phone layout, still phases, new patterns, and a complete SVG fallback", as
   await expect(page.locator("#save")).toBeInViewport();
   await page.locator("#closePrint").click();
   for (const [width, height] of [
+    [320, 568],
     [320, 640],
+    [390, 600],
+    [568, 320],
+    [844, 390],
     [375, 812],
     [390, 844],
     [768, 1024],
@@ -209,10 +259,23 @@ test("phone layout, still phases, new patterns, and a complete SVG fallback", as
     await page.setViewportSize({ width, height });
     await expect
       .poll(() =>
-        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            document.documentElement.scrollHeight <= innerHeight,
+        ),
       )
       .toBe(true);
-    for (const id of ["cut", "print", "fire", "supply", "time", "pulse"])
-      await expect(page.locator("#" + id)).toBeVisible();
+    for (const id of [
+      "cut",
+      "print",
+      "fire",
+      "supply",
+      "time",
+      "pulse",
+      "in",
+      "play",
+    ])
+      await expect(page.locator("#" + id)).toBeInViewport({ ratio: 0.99 });
   }
 });

@@ -164,9 +164,12 @@ export function spindle(f) {
     inner: ring(C, 346, 9),
   });
   const crosshead = plan(0, 17, 101, 33, 6);
+  const [cx, cy] = K.iso([0, 17, 214.5], P);
   block("crosshead", "alloy", crosshead, 210, 9, {
     ride,
-    inner: inset(crosshead, 219, 2),
+    inner:
+      inset(crosshead, 219, 2) +
+      `<rect id="grip" fill="none" x="${cx - 58}" y="${cy - 22}" width="116" height="48"><title>Drag to move the crosshead</title></rect>`,
   });
   for (const x of [-29, 29])
     bolt(G.frameAlong([x, 33.5, 214.5], front), 0, 2.4, { ride, mat: "gun" });

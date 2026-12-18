@@ -23,13 +23,16 @@ export function pressModel() {
     pulseRC = load * C;
   const strike = 2.4,
     stretch = 10_000,
-    open = strike + 7 * pulseRC * stretch,
-    end = open + 1.4;
+    // Quantize the stops to the replay clock so a range input can reach them.
+    open = Number((strike + 7 * pulseRC * stretch).toFixed(9)),
+    end = Number((open + 1.4).toFixed(9));
   const held = strike + 0.42;
   const rest = 126,
     travel = rest - 25,
     bridgeTravel = 13,
     latchTravel = 14;
+  const lower = [1.2, 2.38],
+    lift = [open + 0.2, end];
   const limit = (f) => Math.min(1, Math.max(0, f));
   const ramp = (a, b, t) => {
     const f = limit((t - a) / (b - a));
@@ -38,7 +41,7 @@ export function pressModel() {
   const phase = (t) =>
     t === 0
       ? "Ready"
-      : t < 1.2
+      : t < lower[0]
         ? "Charging"
         : t < strike
           ? "Lowering"
@@ -50,7 +53,7 @@ export function pressModel() {
   function at(time, supply) {
     const t = Math.max(0, Math.min(end, time));
     const target = Math.max(50, Math.min(120, supply));
-    const gate = ramp(1.2, 2.38, t) - ramp(open + 0.2, end, t);
+    const gate = ramp(...lower, t) - ramp(...lift, t);
     const stroke = ((rest - 0.5 * target) * gate) / travel;
     const relay = ramp(strike - 0.45, strike, t) - ramp(open, open + 0.2, t);
     const latch = ramp(0.04, 0.73, t) - ramp(end - 0.52, end, t);
@@ -88,8 +91,26 @@ export function pressModel() {
       phase: phase(t),
     };
   }
+  // Invert the same minimum-jerk curve so the hand never drives the head
+  // independently of the locks, switch contacts, charge or saved exposure.
+  function timeAtGap(gap, supply, returning) {
+    const down = limit((rest - gap) / (rest - at(strike, supply).gap));
+    const goal = returning ? 1 - down : down;
+    let [lo, hi] = returning ? lift : lower;
+    if (goal === 0) return lo;
+    if (goal === 1) return hi;
+    const a = lo,
+      b = hi;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) * 0.5;
+      if (ramp(a, b, mid) < goal) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) * 0.5;
+  }
   return {
     at,
+    timeAtGap,
     rest,
     travel,
     bridgeTravel,

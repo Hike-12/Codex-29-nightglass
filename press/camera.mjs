@@ -1,4 +1,4 @@
-export function microscope({ w, h }, redraw) {
+export function microscope({ w, h, rise, foot }, redraw, startGuide) {
   const find = (id) => document.getElementById(id);
   const stage = find("stage"),
     world = find("world");
@@ -10,7 +10,8 @@ export function microscope({ w, h }, redraw) {
     originX,
     originY,
     baseWidth,
-    last;
+    last,
+    hand;
   function position() {
     const sw = stage.clientWidth,
       sh = stage.clientHeight;
@@ -95,12 +96,24 @@ export function microscope({ w, h }, redraw) {
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, point(e));
     last = gesture();
+    hand = null;
+    if (e.target.id === "grip" && pointers.size === 1 && scale === 1) {
+      hand = { y: last.y, pull: startGuide() };
+      stage.classList.add("guiding");
+    } else stage.classList.remove("guiding");
     if (scale > 1) stage.classList.add("drag");
   });
   stage.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, point(e));
     const next = gesture();
+    if (hand) {
+      const delta = next.y - hand.y;
+      if (Math.abs(delta) > 2) hand.moved = true;
+      if (hand.moved) hand.pull((delta * w) / (baseWidth * rise));
+      last = next;
+      return;
+    }
     x += next.x - last.x;
     y += next.y - last.y;
     if (last.d > 2 && next.d > 2)
@@ -109,12 +122,24 @@ export function microscope({ w, h }, redraw) {
     last = next;
   });
   stage.addEventListener("lostpointercapture", (e) => {
+    hand = null;
+    stage.classList.remove("guiding");
     pointers.delete(e.pointerId);
     if (pointers.size) last = gesture();
     else stage.classList.remove("drag");
   });
-  find("out").onclick = () => zoom(scale / 1.45);
-  find("in").onclick = () => zoom(scale * 1.45);
+  function stepZoom(factor) {
+    // Center the loupe on the actual discharge rather than the empty space above it.
+    const dx = foot[0] - w / 2,
+      dy = foot[1] - h / 2;
+    zoom(
+      scale * factor,
+      originX + (dx * baseWidth) / w,
+      originY + (dy * baseWidth) / w,
+    );
+  }
+  find("out").onclick = () => stepZoom(1 / 1.45);
+  find("in").onclick = () => stepZoom(1.45);
   find("fit").onclick = () => zoom(1);
   document.addEventListener("keydown", (e) => {
     if (
@@ -125,8 +150,8 @@ export function microscope({ w, h }, redraw) {
     )
       return;
     if (e.key === "0") zoom(1);
-    if (e.key === "+" || e.key === "=") zoom(scale * 1.45);
-    if (e.key === "-") zoom(scale / 1.45);
+    if (e.key === "+" || e.key === "=") stepZoom(1.45);
+    if (e.key === "-") stepZoom(1 / 1.45);
     if (e.target === stage && e.key.startsWith("Arrow")) {
       e.preventDefault();
       if (e.key === "ArrowDown") y -= 40;

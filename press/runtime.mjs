@@ -320,6 +320,23 @@ export function mount(config, layerMaker) {
     describe(full, isFull ? "Exit full screen" : "Enter full screen");
     full.innerHTML = isFull ? config.contract : config.expand;
   });
-  microscope(config, () => glow.draw());
+  function startGuide() {
+    stop();
+    render();
+    const from = state;
+    const returning = from.t >= model.strike && from.t < model.end;
+    return (mm) => {
+      const gap = Math.max(
+        model.at(model.strike, from.target).gap,
+        Math.min(model.rest, from.gap - mm),
+      );
+      t =
+        gap === from.gap
+          ? from.t
+          : model.timeAtGap(gap, from.target, returning);
+      render();
+    };
+  }
+  microscope(config, () => glow.draw(), startGuide);
   render();
 }
